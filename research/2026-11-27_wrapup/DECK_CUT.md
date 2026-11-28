@@ -1,90 +1,59 @@
-# Deck cut (item 7) and professor items 2 and 3, Max's slides
+# Deck cut and retelling, Max's slides
 
-Edited: `research/2026-11-19_learned_selector/deliverables/deck/` (`slides.py`, `build_sources.py`, `make_pdf.sh`; rebuilt `deck.html`, `deck.pptx`, `deck.pdf`, `SOURCES.md`). The story files were not touched. Nothing is committed.
+Edited: `research/2026-11-19_learned_selector/deliverables/deck/` (`slides.py`, `build_pptx.py`, rebuilt `deck.html`, `deck.pptx`, `deck.pdf`, `SOURCES.md`), plus the new figure files in `deliverables/figures/`. The story files were not touched. Nothing is committed.
 
-## New main slides of Max's deck (9 including the title)
+The first cut (professor items 2 and 3, 2026-11-27) made 9 main slides. On 2026-11-28 the deck was retold as one argument, with each title a claim, at most three short bullets per main slide, and a figure on each result slide. Detail moved into the speaker notes (the notes start with the `Sources:` line, then the talk notes). `build_pptx.py` now writes both into the notes.
 
-| # | Slide | Outline slide |
+## Main slides (8 including the title)
+
+| # | Title | Figure |
 |---|---|---|
-| 1 | Title | 1 |
-| 2 | The question: cheaper perception checks, without losing safety (item 2 added) | 2 |
-| 3 | Setup: three tools, a few candidates, a call budget (item 3 strip added) | 3 |
-| 4 | Method: pick the tool from the candidates | 5 |
-| 5 | Baselines: what the selector has to beat | 4 |
-| 6 | Second final test: all four pre-registered hypotheses pass | 6 |
-| 7 | At 0.6 calls per decision, signed is within the accuracy margin of always-on and safer (headline, 20% of always-on's calls) | 7 |
-| 8 | Closed loop: signed collides far less than no tools, but more than always-on (added 2026-11-28 after the PREREG4 run) | new |
-| 9 | Limits: what these numbers do and do not show (first bullet and the no-collision bullet rewritten for the closed-loop run) | 12 |
+| 1 | Title | none |
+| 2 | The question: can a planner call only the one perception tool that matters? | none |
+| 3 | Setup: three noisy tools, up to six candidate maneuvers, a call budget | none |
+| 4 | Method: the signed selector picks a tool from how the candidates differ | `f0_pipeline` |
+| 5 | At 0.6 calls per decision, signed is within the accuracy margin of always-on | `f1_pareto_mid` |
+| 6 | Open loop: signed beats the baselines, and all four pre-registered hypotheses pass | `f4_hypotheses` |
+| 7 | Closed loop: tools cut collisions sharply, but signed collides more than always-on | `f8_closed_loop` (new) |
+| 8 | Limits: part of the VLM gain is family identity, and lead_brake_cutin is the next fix | `f8b_closed_family` (new) |
 
-In the joint deck order (below) Setup and Baselines are spoken by Eshan (outline section 2), so Max's own main slides are 2, Method, Second final test, headline, closed loop and Limits, plus the title.
+The wording rule: "safer" and "without losing safety" are gone from the main slides. Slide 5 says "unsafe-label rate ... the oracle's label in open loop, not a collision", and slide 7 never implies that signed is as safe as always-on in closed loop.
 
-## Moved to backup (9 slides, kept in full, placed first among the backups in this order)
+## New backups (7 more, 28 in total)
 
-To undo one: in `slides.py`, change its title back (drop `Backup: `), drop `backup=True` and the `Backup · ` eyebrow prefix, and move the block back above the `# ---------- backups` line. The old title is the right-hand column.
+Placed first among the backups, kept in full. Old title on the right.
 
-| New backup | Was main slide (old title) |
+| New backup | Was |
 |---|---|
-| Backup: how we tested | 6 "How we tested: two pre-registered final tests on fresh seeds" |
-| Backup: first final test, selector beats both rivals | 7 "First final test: the candidate-based selector beats both rivals" |
-| Backup: accuracy against calls at mid noise | 10 "Accuracy against calls: signed reaches always-on early" |
-| Backup: unsafe rate against calls | 11 "Safety: always-on's unsafe rate reached by 0.45 to 0.55 calls" |
-| Backup: what drives it | 12 "What drives it: knowing which candidate is on top" |
-| Backup: where it goes wrong | 13 "Where it goes wrong: late calls and wrong decisions" |
-| Backup: VLM features, a small gain | 14 "VLM features: a small gain, about half beyond scene family" |
-| Backup: next steps | 16 "Next steps" |
-| Backup: summary | 17 "Summary" |
+| Backup: baselines, what the selector has to beat | main "Baselines: what the selector has to beat" |
+| Backup: second final test, hypothesis table | main "Second final test: all four pre-registered hypotheses pass" (the P4 cells now say "see P4 backup") |
+| Backup: at 0.6 calls, signed against always-on | main headline "At 0.6 calls per decision, signed is within the accuracy margin of always-on and safer" (reworded to "unsafe-label rate") |
+| Backup: closed loop, all pre-registered tests | main "Closed loop: signed collides far less than no tools, but more than always-on" (table and test list) |
+| Backup: limits in full | main "Limits: what these numbers do and do not show" |
+| Backup: setup in detail | main "Setup: three tools, a few candidates, a call budget" (with the "where each part runs" strip) |
+| Backup: method in detail | main "Method: pick the tool from the candidates" (flow boxes, frozen against signed) |
 
-Pareto (old 10) is the easiest one to bring back as a 6th Max slide if the talk has room: it is the visual of the headline. The old original deck (17 main + 12 backup = 29 slides) had 29 slides before the closed-loop slide; only the flags and order changed. Slide text and numbers in the moved slides are unchanged, except the Summary source note, which cited "slide 7 / slide 8" and now names the slides.
+The old backup "accuracy against calls at mid noise" stays, although its figure is now also on slide 5, because it holds the first-reach budgets. The summary backup now says "lower unsafe-label rate" instead of "safer".
 
-## Text added
+## Joint deck: patch for `docs/final/build_joint_deck.py` (Eshan's file, not edited)
 
-Slide 2 (new green box under the question panel; the four bullets were shortened to make room, same content):
-
-> **Our own setup.** "Pick one extra perception tool" is a budgeted-query task we defined, over simulated tools in MetaDrive. It is not a standard industry pipeline.
-
-Slide 3 (the three panels were made shorter and a strip "Where each part runs" added below them):
-
-- **In the decision loop.** The small selector, the three simulated tools and the ranker. This is all that runs at each decision.
-- **Offline, cached.** Qwen3.5-9B image features, computed once on an A100. Only the "signed + VLM" variant uses them (pre-registered test Q1, offline).
-- **Separate study, not in the loop.** Qwen2.5-VL-3B on a laptop (Eshan's part). No 3B model runs in the loop.
-
-Both sources are named in the slides' `src` field (-> `SOURCES.md`). "On a laptop" and "A100" come from the task brief and `docs/progress_feedback.md`; "Qwen2.5-VL-3B, 4-bit, mlx on a MacBook" is on Eshan's VLM slide.
-
-## Rebuild and render check
-
-Run with the ENV.md variables: `build_html.py`, `build_pptx.py`, `build_sources.py`, then `make_pdf.sh`. `make_pdf.sh` had dead scratchpad paths; it now defaults to `~/.local/share/cassvla-libs/...` and the Playwright chromium shell, and can be overridden with `CASSVLA_LIBS`, `CASSVLA_FONTS`, `CHROME_SHELL`. Output: `deck.pdf`, 29 pages (8 main + 21 backup) at the time of the cut; with the closed-loop slide it is 30 pages (9 main + 21 backup), rebuilt the same way, and slide 8 was rendered and checked for overflow. I rendered the 8 main slides with PyMuPDF and looked at each: no overflow or overlap. Slide 7 (headline) is dense at the bottom (the title wraps to two lines and the notes sit close to the footer), as it was before the cut. Backups were not re-inspected one by one; their layouts are unchanged, only titles are shorter and eyebrows start with "Backup ·".
-
-## Compatibility with the joint build (checked by reading and by a dry run; the real build cannot run here)
-
-`test_joint_deliverables.py` is skipped here (Eshan's `out/voi_eval` missing), so I dry-ran `docs/final/build_joint_deck.py` from a scratchpad copy with Eshan's slide functions stubbed out.
-
-- The test logic (every Max slide's text, minus footers, appears on some joint slide; main footers number 2..n; every slide has a "Speaker:" note) passes on the patched dry run: 0 of 29 Max slides lost, 14 main slides, 22 backups (7 stub slides stand in for Eshan's).
-- The title-slide subtitle replace still works (title slide unchanged).
-- **The unpatched joint build breaks.** `MAX_KEYS` requires a main slide for each of 16 keys, and `build()` exits with `Max's deck changed; slides not found: ['tested', 'res1', 'pareto', 'safety', 'drives', 'wrong', 'vlm', 'next', 'summary']` (confirmed in the dry run). The moved slides are now titled `Backup: ...`, so they are picked up as backups automatically.
-
-### Change needed in `docs/final/build_joint_deck.py` (Eshan's file, not edited by me)
-
-Replace the block from `MAX_KEYS = [` up to (not including) `SUBTITLE_OLD = ` with:
+`MAX_KEYS` selects Max's main slides by title prefix, so it must change. Replace the block from `MAX_KEYS = [` up to (not including) `SUBTITLE_OLD = ` with:
 
 ```python
-MAX_KEYS = [("problem", "The question:"), ("setup", "Setup:"), ("method", "Method:"), ("baselines", "Baselines:"),
-            ("res2", "Second final test:"), ("headline", "At 0.6 calls"), ("closed", "Closed loop:"), ("limits", "Limits:")]
+MAX_KEYS = [("problem", "The question:"), ("setup", "Setup:"), ("method", "Method:"), ("headline", "At 0.6 calls"),
+            ("res2", "Open loop:"), ("closed", "Closed loop:"), ("limits", "Limits:")]
 ORDER = [("title", "Max"), ("problem", "Max"),
-         ("setup", "Eshan"), ("baselines", "Eshan"),
-         ("method", "Max"), ("res2", "Max"), ("headline", "Max"), ("closed", "Max"),
+         ("setup", "Eshan"),
+         ("method", "Max"), ("headline", "Max"), ("res2", "Max"), ("closed", "Max"),
          ("c2_method", "Eshan"), ("c2_result", "Eshan"), ("c2_curve", "Eshan"), ("c2_why", "Eshan"), ("c2_vlm", "Eshan"),
          ("limits", "Max"),
          ("conclusion", "Eshan")]
-SECTION = {"title": "Intro", "problem": "Intro", "setup": "Background", "baselines": "Background",
+SECTION = {"title": "Intro", "problem": "Intro", "setup": "Background",
            "limits": "Limitations", "conclusion": "Conclusion"}
 ```
 
-Result: 15 main slides (title, problem, setup, baselines, method, second final, headline, closed loop, five Contribution 2, limits, conclusion) and 22 backups. Cosmetic leftovers, not needed for the build: the `conclusion` source text says "Max's slides 9 and 17" (now: the headline slide and the backup summary), and `docs/final/README.md` says 23 main slides and 16 backups (now 15 and 22; docs go through `xewe_doc`). `ORDER` could keep a "Max Dokukin" row in `SOURCES.md` unchanged.
+Result: 14 main slides (was 15) and 29 backups (was 22): the 28 Max backups plus Eshan's one. Checked by reading only. The real build needs Eshan's `out/voi_eval` and was not run, and I did not redo the earlier dry run. Because the notes now start with `Sources:` and then the talk notes, the joint `SOURCES.md` will list the talk notes under each Max slide too. The `conclusion` text still says "Max's slides 9 and 17"; that is now the headline slide and the backup summary. `docs/final/README.md` should say 14 main slides and 29 backups. The 10-minute talk now has 14 slides; if it runs long, drop the `setup` key to move Setup to backup.
 
-## Steps left
+## Rebuild
 
-1. Apply the patch above to `docs/final/build_joint_deck.py` (Eshan), or tell me to.
-2. On a machine with `out/voi_eval`: `.venv/bin/python docs/final/build_joint_deck.py --no-pdf`, then `pytest tests/test_joint_deliverables.py`. Both are unverified for real until then.
-3. Joint PDF: the script needs LibreOffice (not installed here); build it on Eshan's Mac.
-4. Update `docs/final/README.md` counts via `xewe_doc` after the rebuild.
-5. Retime the talk: 15 main slides for 10 minutes. If it runs long, move "Setup" or "Baselines" to backup too (add the two keys' removal in the same patch).
+With the `ENV.md` variables, in the deck folder: `build_html.py`, `build_pptx.py`, `build_sources.py`, then `make_pdf.sh`. Output: 36 pages (8 main, 28 backup). Figure: `MPLBACKEND=Agg .venv/bin/python research/2026-11-19_learned_selector/deliverables/figures/make_f8_closed_loop.py --pdf` also writes `paper/figures/f8_closed_loop.pdf` and `f8b_closed_family.pdf`.
