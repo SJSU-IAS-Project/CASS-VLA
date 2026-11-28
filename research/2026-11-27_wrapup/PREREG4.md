@@ -1,13 +1,10 @@
 # Pre-registration 4: the closed-loop final run
 
-Finalized 2026-11-28, ready to freeze. It becomes binding when the owner approves it, the `TBD-FREEZE` markers are
-filled and the ledger entry at the end is applied to `SEEDS.md`. Until then no seed from 1260 up may be run
+Frozen 2026-11-28 on the owner's approval, at commit 11de91e (scripts). The ledger entry at the end is applied to `SEEDS.md`. Until then no seed from 1260 up may be run
 (`closed_loop.py` refuses them without `--final-run`). The run happens once, with the settings below, and every
 outcome is reported as it comes out, including a failure of the primary hypothesis.
 
-`TBD-FREEZE` marks the only things left open: the two script hashes and the freeze date. The owner fills them in
-when the scripts are committed (`closed_loop.py` is getting a stricter `--final-run` guard first). Nothing else in
-this file changes before the freeze. After the freeze there are no edits except the deviation log at the end.
+The script hashes and the freeze date were filled in at the freeze. After the freeze there are no edits except the deviation log at the end.
 
 ## Transparency: what was known when this was written
 
@@ -106,9 +103,9 @@ hashes match the files on disk.
 - **Freeze checks (before the run starts):** the owner records here, at the freeze, the SHA-256 of the selector
   (combined value above, already fixed), of `scripts/closed_loop.py` and of `scripts/closed_loop_analysis.py`,
   with the commit that holds them.
-  - `scripts/closed_loop.py` SHA-256: `TBD-FREEZE`
-  - `scripts/closed_loop_analysis.py` SHA-256: `TBD-FREEZE`
-  - Freeze date: `TBD-FREEZE`
+  - `scripts/closed_loop.py` SHA-256: `0c1198d7c5ab4dfe14c19c8b94c06a4f66cde5c0226893283adac30c0bb5b548` (commit 11de91e)
+  - `scripts/closed_loop_analysis.py` SHA-256: `8295a628d7a3a4a07f85b7092f22b8b0c4ff57be004d1b5415df8a0f7c0b0444` (commit 11de91e)
+  - Freeze date: 2026-11-28
 
   Both script files are expected to change before the freeze (the stricter `--final-run` guard), so no hash
   taken earlier is binding. Environment: MetaDrive 0.4.3 from `scripts/setup.sh`.
@@ -331,5 +328,5 @@ Intro line:
 Seeds below are already used. A new tuning or test run takes seeds from 1460 up.
 
 Table row (after the 1160-1259 row):
-| 1260-1459 | fifth final held-out test, the closed-loop run of the `signed` selector against always-on and no tools (Max); pre-registered in research/2026-11-27_wrapup/PREREG4.md after the dev run on train seeds (primary hypothesis: signed collides less than no tools; the collision cost against always-on is an estimate), before any final seed was run, frozen TBD-FREEZE; run once (`out/v6_closed/final`, selector hash 0af5fdc5...a9cbf7da). Never use it to choose methods or thresholds |
+| 1260-1459 | fifth final held-out test, the closed-loop run of the `signed` selector against always-on and no tools (Max); pre-registered in research/2026-11-27_wrapup/PREREG4.md after the dev run on train seeds (primary hypothesis: signed collides less than no tools; the collision cost against always-on is an estimate), before any final seed was run, frozen 2026-11-28; run once (`out/v6_closed/final`, selector hash 0af5fdc5...a9cbf7da). Never use it to choose methods or thresholds |
 ```
