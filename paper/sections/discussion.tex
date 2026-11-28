@@ -1,0 +1,26 @@
+\section{Failure Analysis, Negative Results and Limitations}
+\label{sec:discussion}
+
+\subsection{Why the VoI Selector Fails}
+\TODO{Eshan's section (V-A). Draft text: \texttt{docs/final\_report\_draft.md}, ``A. Why the VoI selector fails'', and \texttt{docs/voi\_selector.md}.}
+
+\subsection{Failure Modes of the Learned Selector}
+\label{sec:failure}
+
+The frozen MLP had four failure modes, which we found on the validation and test splits; they are exploratory. First, late calls hurt. Its accuracy curve peaked near a budget of 0.65 and then fell (for example from 0.483 to 0.445 on test at mid noise). Calls ranked beyond 65\% were harmful 26\% to 46\% of the time, while only 4\% to 10\% of the total best-tool gain lay there, and even the best tool had a mean expected gain between $-0.07$ and $+0.01$ on those decisions. This is mostly not a tool-choice error: those decisions do not benefit from a call. The signed abstain rule removed the fall (Section~\ref{sec:c1}). Second, 55\% to 76\% of the gap to the fair ceiling came from calling on the wrong decisions, and the rest from choosing the wrong tool. Third, the model collapsed to depth: at mid noise it predicted depth on 1{,}514 of 2{,}222 validation decisions, and collision on 130 although collision was the best tool on 272. On the second final at mid noise, the share of calls going to depth was \numFrozenShareDepth{} for the frozen model and \numSignedShareDepth{} for \texttt{signed}. Fourth, \texttt{lead\_brake\_cutin} is the largest family and has the lowest ceiling, and there the learned selector is close to a simple trigger; \texttt{occluded\_cross\_traffic} also gives little. A likely reason, from the scenario design, is that these hazards start after the decision point (not tested).
+
+\subsection{VLM Negative Results}
+\TODO{Eshan's section (V-C). Draft text: \texttt{docs/final\_report\_draft.md}, ``C. VLM negative results'', and \texttt{docs/vlm\_failure\_analysis.md}.}
+
+\subsection{Limitations}
+\label{sec:limits}
+
+\textbf{The metric is not safety.} Accuracy is exact top-1 agreement with the oracle's best candidate, and ``unsafe'' is the oracle's label on the chosen candidate. We report no collision rate from closed-loop driving in this section (see Section~\ref{sec:closed} for the check in progress), and offline metrics can correlate poorly with closed-loop results. The tools are simulated, as ground truth plus an assumed noise model, so always-on merges three noisy outputs: it is a tool reference, not a VLM verifier.
+
+\textbf{Post hoc choices and statistics.} The 0.6 budget in P4 was chosen post hoc from the first final split, and the 0.01 margin was our choice. We applied no multiple-comparison correction, and the three noise levels reuse the same decisions. The intervals cover scenario seeds only, not initialisation seeds, training sets or design choices. Crossing budgets and the 0.65 peak were read on the split they are reported on, and the 0.05 budget grid makes crossings soft.
+
+\textbf{Small and narrow effects.} The lead of the candidate features over the scene-only model is about 2 points of accuracy. All data come from one generator with six scripted families, one noise model and one frozen MLP, and oracle futures assume non-reactive actors. Per-family results have no intervals, and the lead of the scene-only model on \texttt{ambiguous\_light} is unexplained. About half of the VLM-feature gain (Q1) is family identity (Section~\ref{sec:c1}); the controls were exploratory, ran on the split that Q1 was tested on, and give no interval for the image-specific remainder. Q1 covers one encoder, one layer and one PCA size.
+
+\textbf{Two data builds.} The two contributions were not run on the same data build. The second author regenerated the sweep, dataset and expected-gain labels on another machine from the same code, with matching row counts, yet the learned selector retrained on that build scored about 0.010 to 0.016 lower on validation than on the first build, probably because a code change to hazard placement and features was committed alongside the first build; this was not resolved. The learned selector's numbers here therefore come from one build and seed set, and the VoI comparison from the other build and a different seed set. The ordering holds, with a gap of 0.076 to 0.098 that is much larger than the build difference, but the absolute numbers of the two contributions should not be compared across builds, and we did not isolate the build effect by running both methods on both builds.
+
+\textbf{Benchmark quirk.} The tool merge keys actors by name, so repeated names (for example cones) collapse into one actor. The labels and the VoI selector share this behaviour.

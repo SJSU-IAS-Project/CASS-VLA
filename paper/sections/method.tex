@@ -1,0 +1,66 @@
+\section{Method}
+\label{sec:method}
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.92\textwidth}{!}{\input{figures/architecture.tex}}
+\caption{System overview. Everything inside the blue box runs in the decision loop: base observation, candidate generator, selector, one simulated tool call (or none), merge and ranker. The oracle and the expected-gain labels, and the Qwen3.5-9B image features (cached once, used only by the \texttt{+VLM} variant in offline evaluation), are computed offline. The on-device Qwen2.5-VL-3B is a standalone study and is not part of the loop.}
+\label{fig:arch}
+\end{figure*}
+
+Figure~\ref{fig:arch} shows the pipeline. The decision loop contains the base observation, the candidate generator, the selector, the simulated tools, the merge step and the ranker. The oracle and the expected-gain labels are offline: they train the selector and score the chosen maneuver, and they are never an input at decision time. The Qwen3.5-9B image features were computed once and cached; only the \texttt{+VLM} selector variant reads them, and only in offline evaluation, so no VLM runs live in the loop. The on-device Qwen2.5-VL-3B is a separate study of whether a small VLM can choose tools; it is not in the loop either. The only learned model that runs in the loop is the small MLP of Section~\ref{sec:selector}.
+
+\subsection{Scenarios, Candidates and Oracle}
+\label{sec:scenarios}
+
+We built six scenario families on MetaDrive~\cite{li2021metadrive} procedural maps with scripted hazards and traffic lights: an occluded crossing pedestrian, occluded cross traffic, an ambiguous traffic light, a braking lead vehicle or cut-in, a lane blockage, and a merge with a fast closing vehicle. Hazards react to the ego vehicle only through scripted triggers, so the oracle sees non-reactive futures.
+
+The ego vehicle first drove a hazard-blind cruise prefix, after which a decision point was taken. We kept a decision only if at least one candidate was safe and at least one was unsafe under the oracle, so every kept decision has something to choose. The candidate generator produced up to six maneuvers over a 5~s horizon: keep speed, keep fast, decelerate, stop, and change left or right when that lane exists.
+
+The oracle re-simulated each candidate against the ground-truth actors. A candidate was safe if it had no collision, red-light or off-road event, a clearance of at least 0.5~m and a time to collision of at least 1.0~s. The oracle ordered safe candidates first and then by a progress-minus-penalty score, and $c^*$ is the first in that order. A rule-based ranker scored candidates from a belief about the actors with the same safety rules, constant-velocity prediction and disc approximations of the actor boxes. It saw only what the front camera and the tool responses provided.
+
+\subsection{Tools, Noise and Labels}
+\label{sec:tools}
+
+The base observation was the front camera with 15\% range noise and 2~m/s velocity noise, no occluded actors, and a traffic light readable only within 20~m. Three simulated tools added information. The ROI tool returned the actors in a corridor around the candidates, including occluded ones, and the light state; it could miss an actor or add a phantom. The depth tool returned more accurate range and velocity for actors already in view. The collision tool returned the tracked state of every unoccluded actor within 50~m, in front or behind, for a per-candidate geometric check. A tool response replaced the base estimate of the same actor in the merged belief.
+
+Tool noise had three levels, which we set by assumption (Table~\ref{tab:noise}). Each call cost one.
+
+\begin{table}[t]
+\caption{Simulated tool noise levels (assumed, not measured).}
+\label{tab:noise}
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Level & Depth range error & Velocity error & Miss rate \\
+\midrule
+Low  & 2\%  & 0.2 m/s & 2\% \\
+Mid  & 5\%  & 0.5 m/s & 10\% \\
+High & 10\% & 1.0 m/s & 25\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Accuracy is the share of decisions where the ranker's top candidate equals $c^*$ after the optional tool call. A budget $b$ is the share of decisions that receive one call, so it costs $b$ calls per decision; always-on calls all three tools on every decision and costs \numAlwaysOnCalls{} calls per decision. A budget of 0.6 is therefore 20\% of always-on's calls. Headline numbers are accuracy averaged over 21 budgets from 0 to 1 in steps of 0.05, unless a budget is named. The unsafe rate is the share of decisions where the oracle marked the chosen candidate unsafe.
+
+A single noise draw decides whether a noisy tool happens to fix a decision, which no selector can foresee. For each decision, level and tool we therefore averaged correctness over 8 noise draws, and defined the expected gain of a tool as that mean minus the no-tool correctness. A call is harmful when the chosen tool has a negative expected gain. The fair ceiling, a reference and not a method, calls the tool with the largest expected gain without seeing the noise draws.
+
+\subsection{Learned Selector}
+\label{sec:selector}
+
+The selector saw 39 features: 11 scene features (ego speed, visible-actor counts, nearest visible actor, light state, stop-line distance and the ranker margin) and 28 candidate-set features. The latter included the top candidate's clearance and time to collision, the spread of candidate endpoints and progress, the occlusion of the top path, which maneuver the top candidate is, and a divergence group describing where and when the top two candidates part ways and how safe the runner-up is.
+
+The model, called \texttt{signed}, is an MLP with one hidden layer of 32 ReLU units and one linear output per tool. It was trained with squared loss on the unclipped expected gain $g_t(x)$, which can be negative, for 300 full-batch Adam steps (learning rate 0.01, L2 penalty $10^{-3}$), and three initialisation seeds were averaged. With predicted gains $\hat g_t(x)$, the decision rule is
+\begin{equation}
+t^\star = \arg\max_t \hat g_t(x), \qquad \text{call } t^\star \text{ iff } \max_t \hat g_t(x) > 0,
+\label{eq:rule}
+\end{equation}
+and, to meet a budget, decisions are ranked by $\max_t \hat g_t(x)$ and only the top share receives a call. The selector can therefore leave part of the budget unused, and its accuracy curve stops rising when no tool is predicted to help. An earlier \emph{frozen} variant used sigmoid outputs and a class-balanced loss on the gain clipped to $[0,1]$, and calls the top share by score without an abstain rule.
+
+\subsection{Counterfactual VoI Selector}
+\label{sec:voi}
+\TODO{Eshan's section (III-D). Draft text: \texttt{docs/final\_report\_draft.md}, ``D. Counterfactual value-of-information selector'', and \texttt{docs/voi\_selector.md}.}
+
+\subsection{On-Device VLM}
+\label{sec:vlm}
+\TODO{Eshan's section (III-E). Draft text: \texttt{docs/final\_report\_draft.md}, ``E. On-device VLM'', and \texttt{docs/vlm\_failure\_analysis.md}. Keep it clear that this model is a standalone study, as in Fig.~\ref{fig:arch}.}

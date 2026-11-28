@@ -1,6 +1,10 @@
 #!/bin/bash
-# Needs a Chromium headless shell. FONTCONFIG_FILE and LD_LIBRARY_PATH point at local copies of Roboto and missing system libraries.
-export LD_LIBRARY_PATH=/tmp/claude-1000/-home-user-CASS-VLA-research-2026-11-06-cass-vla-sota/14d0e54d-be2c-4176-989d-069698752c83/scratchpad/libs/usr/lib/x86_64-linux-gnu
-export FONTCONFIG_FILE=/tmp/claude-1000/-home-user-CASS-VLA-research-2026-11-06-cass-vla-sota/14d0e54d-be2c-4176-989d-069698752c83/scratchpad/fonts.conf
+# Needs a Chromium headless shell. Override the three paths with env vars if your copies live elsewhere:
+#   CASSVLA_LIBS  directory with the missing system libraries (LD_LIBRARY_PATH)
+#   CASSVLA_FONTS fontconfig file that points at Roboto
+#   CHROME_SHELL  chrome-headless-shell binary (Playwright's chromium_headless_shell)
+export LD_LIBRARY_PATH="${CASSVLA_LIBS:-$HOME/.local/share/cassvla-libs/usr/lib/x86_64-linux-gnu}"
+export FONTCONFIG_FILE="${CASSVLA_FONTS:-$HOME/.local/share/cassvla-libs/fonts.conf}"
+CHROME="${CHROME_SHELL:-$HOME/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell}"
 cd "$(dirname "$0")"
-~/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell --headless --no-sandbox --no-pdf-header-footer --virtual-time-budget=5000 --print-to-pdf=deck.pdf "file://$PWD/deck.html"
+"$CHROME" --headless --no-sandbox --no-pdf-header-footer --virtual-time-budget=5000 --print-to-pdf=deck.pdf "file://$PWD/deck.html"
