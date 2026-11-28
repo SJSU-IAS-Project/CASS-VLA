@@ -67,6 +67,24 @@ Written by `paper/gen_tables.py`. Part A: numbers generated from JSON (macros `\
 | `\numCtlShuffleMax` | 0.003 | experiments.tex | `out/v6_wrapup/vlm_controls_signed.json: max over levels of |shuffle.diff_vs_signed| (all CIs include 0)` |
 | `\numCtlFamilyRange` | +0.005 to +0.009 | (unused) | `out/v6_wrapup/vlm_controls_signed.json: family.diff_vs_signed over levels` |
 | `\numCtlShareRange` | 0.46 to 0.58 | experiments.tex | `out/v6_wrapup/vlm_controls_signed.json: family.diff_vs_signed / real.diff_vs_signed over levels` |
+| `\numClNoneLow` | 0.330 | experiments.tex | `out/v6_closed/final/summary.json: by_policy_level none/low.collision` |
+| `\numClAlwaysLow` | 0.021 | experiments.tex | `out/v6_closed/final/summary.json: by_policy_level always_on/low.collision` |
+| `\numClSignedLow` | 0.093 | experiments.tex | `out/v6_closed/final/summary.json: by_policy_level signed/low.collision` |
+| `\numClLeadLow` | $+0.395$ | experiments.tex | `out/v6_closed/final/closed_loop_analysis.json: levels.low.d1_by_family.lead_brake_cutin.mean` |
+| `\numClMergeLow` | $+0.020$ | experiments.tex | `out/v6_closed/final/closed_loop_analysis.json: levels.low.d1_by_family.merge_closing_speed.mean` |
+| `\numClNoneMid` | 0.330 | experiments.tex | `out/v6_closed/final/summary.json: by_policy_level none/mid.collision` |
+| `\numClAlwaysMid` | 0.048 | experiments.tex | `out/v6_closed/final/summary.json: by_policy_level always_on/mid.collision` |
+| `\numClSignedMid` | 0.129 | experiments.tex | `out/v6_closed/final/summary.json: by_policy_level signed/mid.collision` |
+| `\numClLeadMid` | $+0.385$ | experiments.tex | `out/v6_closed/final/closed_loop_analysis.json: levels.mid.d1_by_family.lead_brake_cutin.mean` |
+| `\numClMergeMid` | $+0.045$ | (unused) | `out/v6_closed/final/closed_loop_analysis.json: levels.mid.d1_by_family.merge_closing_speed.mean` |
+| `\numClNoneHigh` | 0.330 | experiments.tex | `out/v6_closed/final/summary.json: by_policy_level none/high.collision` |
+| `\numClAlwaysHigh` | 0.102 | experiments.tex | `out/v6_closed/final/summary.json: by_policy_level always_on/high.collision` |
+| `\numClSignedHigh` | 0.150 | experiments.tex | `out/v6_closed/final/summary.json: by_policy_level signed/high.collision` |
+| `\numClLeadHigh` | $+0.155$ | experiments.tex | `out/v6_closed/final/closed_loop_analysis.json: levels.high.d1_by_family.lead_brake_cutin.mean` |
+| `\numClMergeHigh` | $+0.065$ | experiments.tex | `out/v6_closed/final/closed_loop_analysis.json: levels.high.d1_by_family.merge_closing_speed.mean` |
+| `\numClCallRatioRange` | 0.20 to 0.21 | abstract.tex, experiments.tex | `out/v6_closed/final/closed_loop_analysis.json: levels.*.signed_calls_per_decision / 3 (always-on makes 3 calls per decision)` |
+| `\numClSeeds` | 200 | experiments.tex | `out/v6_closed/final/closed_loop_analysis.json: exclusions.n_seeds_analysed` |
+| `\numClEpisodes` | 1{,}200 | experiments.tex | `out/v6_closed/final/closed_loop_analysis.json: levels.low.signed_minus_none_collision.n_episodes (per policy and level)` |
 
 Tables: `paper/tables/c1_main.tex` (mean_acc, mean_unsafe per method and level; `final_geom.json` results.final/<lv>.<method>, and `final_vlm.json` for signed_vlm), `c1_p4.tex` (curve[12] and unsafe_curve[12], i.e. budget 0.6, plus hypotheses.final.P4.cells), `hypotheses_max.tex` (verdicts computed from the `hypotheses` blocks of `final_geom.json`, `final_vlm.json`, `out/v3_eval/triggers_final.json` and CIs in `out/v3_eval/final/s4_signed.json`).
 

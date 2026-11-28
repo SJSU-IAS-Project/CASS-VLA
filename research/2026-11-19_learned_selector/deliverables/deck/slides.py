@@ -117,11 +117,37 @@ slide('At 0.6 calls per decision, signed is within the accuracy margin of always
   T(100, 870, 1720, 150, [f"{lv.capitalize()}: accuracy {f3(rr(lv,'signed','at_budget_0.6')['acc'])} vs {f3(AO[lv]['mean_acc'])} for always-on, unsafe rate {f3(rr(lv,'signed','at_budget_0.6')['unsafe'])} vs {f3(AO[lv]['mean_unsafe'])}." for lv in LV] + [{'t': 'At low noise the accuracy gain is not distinguishable from 0, so we claim "not worse", not "better".', 'color': RUST}], size=26, color=INK)],
  FJ + ' hypotheses.final.P4.cells.<level> (acc_diff, acc_diff_ci95, unsafe_diff, unsafe_diff_ci95); absolute values: results.final/<level>.signed.at_budget_0.6 {acc, unsafe} and results.final/<level>.always_on {mean_acc, mean_unsafe}. 0.6 budget: run2/PREREG2.md (P4, chosen post hoc from first final, fresh seeds here).')
 
+
+# 9b Closed loop
+CLJ = 'out/v6_closed/final/closed_loop_analysis.json'
+CSJ = 'out/v6_closed/final/summary.json'
+CL = _j.load(open(os.path.join(ROOT, CLJ)))
+CLS = _j.load(open(os.path.join(ROOT, CSJ)))
+CLL = CL['levels']
+CP = {(r['policy'], r['level']): r for r in CLS['by_policy_level']}
+from decimal import Decimal as _D, ROUND_HALF_UP as _HU
+def _h(x, n=3): return ('−' if x < 0 else '') + str(_D(repr(round(abs(x), 8))).quantize(_D(10) ** -n, rounding=_HU))
+def _s(x, n=3): return ('+' if x >= 0 else '') + _h(x, n)
+def clc(lv, k, n=3):
+    d = CLL[lv][k]
+    return f"{_s(d['mean'], n)} [{_s(d['lo'], n)}, {_s(d['hi'], n)}]"
+assert CL['verdict']['primary_H1'] and not CL['hypotheses']['L1']['passed'] and CL['hypotheses']['L3']['passed'] and not CL['hypotheses']['L4']['passed'] and not CL['hypotheses']['L5']['passed']
+slide('Closed loop: signed collides far less than no tools, but more than always-on', 'Closed-loop check · 200 fresh seeds (1260 to 1459), replanning every 1 s, pre-registered', [
+  TABLE(100, 240, 1720, [2.2, 1.3, 1.3, 1.3, 2.9, 2.9], [['Collision rate', 'No tools', 'Always-on', 'Signed', 'H1: signed minus no tools', 'E1: signed minus always-on']] +
+    [[lv.capitalize() + ' noise', _h(CP[('none', lv)]['collision']), _h(CP[('always_on', lv)]['collision']), _h(CP[('signed', lv)]['collision']),
+      clc(lv, 'signed_minus_none_collision'), clc(lv, 'signed_minus_always_on_collision')] for lv in LV], size=26, rowh=84, hl=[3]),
+  T(100, 640, 1720, 380, bullets([
+     '**H1 passes** at all three levels: every interval is below 0. A driver with signed collides much less than one with no tools.',
+     '**E1 is the cost.** Signed collides more than always-on at every level, using about 0.2 of its tool calls (' + ', '.join(_h(CLL[lv]['signed_calls_per_decision']) for lv in LV) + ' calls per decision against 3).',
+     '**S1 and S3 fail** (the +0.02 margin is missed everywhere), S2 passes (call rate), **S4 fails** at low noise only (odometer lower bound ' + _s(CLL['low']['signed_minus_always_on_odometer_m']['lo'], 2) + ' m).',
+     '**Most of the cost is in lead_brake_cutin:** ' + ', '.join(_s(CLL[lv]['d1_by_family']['lead_brake_cutin']['mean']) for lv in LV) + ' collision at low, mid and high noise, from the per-family results (uncorrected).'], size=28, gap=12))],
+ CLJ + ' levels.<level>.signed_minus_none_collision / signed_minus_always_on_collision (mean, lo, hi), signed_calls_per_decision, d1_by_family.lead_brake_cutin.mean, signed_minus_always_on_odometer_m.lo, hypotheses.L1..L5 (script labels; PREREG4 S1, H1, S2, S3, S4). Collision rates: ' + CSJ + ' by_policy_level.collision. 95% paired bootstrap over seeds, 10,000 resamples. Pre-registration: research/2026-11-27_wrapup/PREREG4.md; results: research/2026-11-27_wrapup/CLOSED_LOOP.md.')
+
 # 15 Limits
 slide('Limits: what these numbers do and do not show', 'Limits', [
   T(100, 240, 1720, 780, bullets([
-     '**Open loop, not driving.** Accuracy is top-1 agreement with the oracle’s best candidate. We never ran the chosen candidate in the simulator.',
-     '**"Unsafe" is a label, not a collision.** It is the oracle’s unsafe label on the chosen candidate. No closed-loop collision rate exists.',
+     '**Mostly open loop.** Accuracy is top-1 agreement with the oracle’s best candidate. The only closed-loop test is the previous slide.',
+     '**"Unsafe" is a label, not a collision.** It is the oracle’s unsafe label on the chosen candidate. Our one closed-loop run (next slide) is in our own simulator with simulated tools.',
      '**Simulated tools.** A call is a noisy simulated tool, not a real perception model. Always-on merges all three outputs and is not a VLM verifier.',
      '**One simulator and one generator.** MetaDrive, six families, one noise model. Seeds differ across splits, but the generator does not.',
      '**Multiple comparisons.** Four primary hypotheses, no correction. About a dozen variants were tried on val and test before one was pre-registered.',
@@ -212,7 +238,7 @@ slide('Backup: VLM features, a small gain', 'Backup · Phase 5 · vision-languag
 # 16 Next steps
 slide('Backup: next steps', 'Backup · What we would do next', [
   T(100, 250, 1720, 760, bullets([
-     '**Closed loop.** Run the selected candidate in MetaDrive and count collisions at about 0.6 calls per decision, against always-on. This is the main gap.',
+     '**Closed loop.** Close the collision gap to always-on, mostly in lead_brake_cutin, and test beyond our six scripted families and simulated tools.',
      '**Control the VLM gain.** Q1 passed, but repeat the shuffle and family controls on the signed model, since capacity is not ruled out.',
      '**Choose the tool better.** The signed model stops calling at the right places, but picks the best tool less often. Offsets and thresholds gave nothing, so try a two-stage model.',
      '**Put CIs on unsafe-rate differences** at a budget fixed in advance. Only accuracy has CIs in the first test.',
@@ -227,7 +253,7 @@ slide('Backup: summary', 'Backup · Take-away', [
      'The signed-gain version stops calling when no tool is predicted to help, so the curve no longer falls at high budgets. It confirmed on fresh seeds at mid and high noise.',
      f"At 0.6 calls per decision, 20% of always-on’s cost, it is within the 0.01 accuracy margin of always-on and safer at all three noise levels. Unsafe rate is {sg(P4['low']['unsafe_diff'])}, {sg(P4['mid']['unsafe_diff'])} and {sg(P4['high']['unsafe_diff'])} relative to always-on.",
      'Adding VLM image features to the signed model helps at all three noise levels (Q1, +0.010 to +0.016), though capacity is not ruled out.',
-     'The evidence is open loop with simulated tools. Closed-loop collisions are the next test.'], size=38, gap=28))],
+     'Offline, signed matches always-on at 0.6 calls. In closed loop it collides much less than no tools but more than always-on.'], size=38, gap=28))],
  'Backup "first final test, selector beats both rivals" (H1 range +0.071 to +0.093) and main slide "Second final test" (P3 +0.091 to +0.103), see their sources; P4 unsafe differences: ' + FJ + ' hypotheses.final.P4.cells.<level>.unsafe_diff.', backup=True)
 
 slide('Backup: first final test, mean accuracy by policy', 'Backup · seeds 760 to 859', [

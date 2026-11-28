@@ -34,7 +34,7 @@ Not added (unverified): mlx-vlm (the GitHub page showed owner "Neywa-Labs", not 
 4. III-D, III-E, IV-A text, IV-C, VoI ablation table, IV-E, IV-F, V-A, V-C, VI (Eshan).
 5. Rows V1-V4 in the hypothesis table (Eshan).
 6. Matched-budget unsafe table (waits for MATCHED_UNSAFE.md to be final).
-7. Closed-loop subsection (Section IV, waits for CLOSED_LOOP.md); the Limitations text says no collision rate is reported and points to it; update both when it lands.
+7. (Done 2026-11-28, see the last update.) Closed-loop subsection IV-G and the Limitations text.
 8. Missing references above.
 9. Qualitative VLM figure (draft checklist) is Eshan's.
 
@@ -57,5 +57,20 @@ Build: `make` with tectonic, 0 errors, 0 undefined references, no overfull boxes
 3. Intro contributions 3 and 4 wording; Related Work: Eshan's VoI sentences; broader driving VLM/VLA survey citations, mlx-vlm and Qwen3.5-9B model card (unverified, not cited).
 4. III-D, III-E, IV-A, IV-C, VoI ablation table, IV-E, IV-F, V-A, V-C, VI (Eshan).
 5. Rows V1-V4 of the hypothesis table (Eshan).
-6. Closed-loop subsection IV-G (waits for CLOSED_LOOP.md); Limitations text says no collision rate is reported and must change with it.
 7. Qualitative VLM figure (Eshan).
+
+## Update 2026-11-28 (closed-loop subsection IV-G)
+- IV-G is written (`sections/experiments.tex`, label `sec:closed`): setup paragraph (replanning every 1 s, three policies, 200 seeds 1260-1459 pre-registered in PREREG4, frozen selector, 10,000-resample paired bootstrap), Table VI (`tables/closed_loop.tex`, H1, E1, S1-S4 per level with CIs and verdicts; caption carries the three collision rates), and the verdict paragraph with one sentence on the per-family cost (`lead_brake_cutin`).
+- Verdicts as pre-registered, not softened: H1 pass; E1 signed collides more than always-on (+0.073, +0.082, +0.048) at about 0.20 to 0.21 of its calls; S1 fail, S3 fail, S2 pass, S4 fail at low only.
+- `gen_tables.py` now reads `out/v6_closed/final/closed_loop_analysis.json` and `summary.json` (asserts check the verdicts and signs), writes the table and 18 `\numCl...` macros (79 macros in all, listed in `PAPER_NUMBERS.md`). The 4-decimal values in CLOSED_LOOP.md differ in the last digit from the 3-decimal paper values where they round half up (0.0725 is +0.073).
+- IDs H1, E1, S1-S4 in Table VI are PREREG4's and differ from the IDs in the hypothesis table (Table II); the text says so.
+- Limitations ("The metric is not safety") now cites the closed-loop run. The introduction's last sentence, the conclusion stub note and the abstract stub note say the same thing: lower collision than no tools, higher than always-on. Eshan's text must keep that wording; the abstract and conclusion are still stubs.
+- Build: `make` with tectonic, 0 errors, 0 undefined references, 0 overfull boxes (the first draft of Table VI was 49 pt too wide; it is `\scriptsize` with shortened row labels now). 8 pages including references (7 before). Page limit: the target above is 6 to 8 plus references, so the body is at 7 pages and the stubs will add length.
+
+## Remaining TODOs (current, after closed loop)
+1. Video link (`main.tex`).
+2. Abstract (Eshan); must carry the softened Q1 wording and the closed-loop wording above.
+3. Intro contributions 3 and 4 wording; Related Work: Eshan's VoI sentences; broader driving VLM/VLA survey citations, mlx-vlm and Qwen3.5-9B model card (unverified, not cited).
+4. III-D, III-E, IV-A, IV-C, VoI ablation table, IV-E, IV-F, V-A, V-C, VI (Eshan).
+5. Rows V1-V4 of the hypothesis table (Eshan).
+6. Qualitative VLM figure (Eshan).

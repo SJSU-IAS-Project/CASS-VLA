@@ -1,13 +1,13 @@
 # Note to Eshan
 
-Max's side is done except the closed-loop result. This is what you need to know and do.
+Max's side is done, including the closed-loop result. This is what you need to know and do.
 
 ## What changed on Max's side
 
-- **Deck.** Max's deck now has 8 main slides and 21 backups. Nine of his old main slides moved to backup, and two sentences were added (the task is our own budgeted-query setup, and which parts run online or offline). The list is in `research/2026-11-27_wrapup/DECK_CUT.md`.
+- **Deck.** Max's deck now has 9 main slides and 21 backups (the ninth is the closed-loop slide, after the headline). Nine of his old main slides moved to backup, and two sentences were added (the task is our own budgeted-query setup, and which parts run online or offline). The list is in `research/2026-11-27_wrapup/DECK_CUT.md`.
 - **Report.** One number in section 6.4 changed from 0.0117 to 0.0133 (the harm maximum at budget 0.3). Max's `report.md`, `report.html` and `report.pdf` were rebuilt.
 - **Paper.** `paper/` is new: an IEEEtran skeleton that builds with `cd paper && make` (needs `tectonic`), Max's sections ported, tables generated from the result files, and the figures as PDFs.
-- **Closed loop.** `scripts/closed_loop.py` is new. Its result is pending, so the paper and the joint report do not report a collision rate yet.
+- **Closed loop (result in).** Pre-registered run on 200 fresh seeds (1260-1459), numbers in `CLOSED_LOOP.md`. H1 passes: `signed` collides less than no tools (-0.237, -0.201, -0.180 at low, mid, high). It collides more than `always_on` (+0.073, +0.082, +0.048) at about 0.2 of its tool calls, mostly in `lead_brake_cutin`. S1 and S3 fail, S2 passes, S4 fails at low noise only. The paper has this as Section IV-G with a table, and the Limitations text is updated. Your abstract and conclusion must say it plainly: lower collision than no tools, higher than always-on, not "as safe as always-on". The joint report does not have it yet, so add it there too.
 - **Docs.** The root `README.md` was rewritten, and `CONTRIBUTIONS.md` is new, with Max's half only.
 
 ## Patch for `docs/final/build_joint_deck.py`
@@ -16,10 +16,10 @@ The joint deck fails as it stands, because Max's moved slides no longer exist as
 
 ```python
 MAX_KEYS = [("problem", "The question:"), ("setup", "Setup:"), ("method", "Method:"), ("baselines", "Baselines:"),
-            ("res2", "Second final test:"), ("headline", "At 0.6 calls"), ("limits", "Limits:")]
+            ("res2", "Second final test:"), ("headline", "At 0.6 calls"), ("closed", "Closed loop:"), ("limits", "Limits:")]
 ORDER = [("title", "Max"), ("problem", "Max"),
          ("setup", "Eshan"), ("baselines", "Eshan"),
-         ("method", "Max"), ("res2", "Max"), ("headline", "Max"),
+         ("method", "Max"), ("res2", "Max"), ("headline", "Max"), ("closed", "Max"),
          ("c2_method", "Eshan"), ("c2_result", "Eshan"), ("c2_curve", "Eshan"), ("c2_why", "Eshan"), ("c2_vlm", "Eshan"),
          ("limits", "Max"),
          ("conclusion", "Eshan")]
@@ -27,7 +27,7 @@ SECTION = {"title": "Intro", "problem": "Intro", "setup": "Background", "baselin
            "limits": "Limitations", "conclusion": "Conclusion"}
 ```
 
-That gives 14 main slides and 22 backups. Max's dry run with your slide functions stubbed out passed the test logic, so the real build is unverified. The `conclusion` text still says "Max's slides 9 and 17", which is now the headline slide and the backup summary. You may fix that, but the build does not need it. If the 10-minute talk runs long, move "Setup" or "Baselines" to backup by removing their keys in the same block.
+That gives 15 main slides and 22 backups (new line: the `closed` key, `("closed", "Closed loop:")`, after `headline` in `MAX_KEYS` and `ORDER`; the block above already has it). Max's dry run with your slide functions stubbed out passed the test logic, so the real build is unverified. The `conclusion` text still says "Max's slides 9 and 17", which is now the headline slide and the backup summary. You may fix that, but the build does not need it. If the 10-minute talk runs long, move "Setup" or "Baselines" to backup by removing their keys in the same block.
 
 ## Rebuild on your Mac
 
@@ -39,14 +39,14 @@ The joint deck, the joint report and `tests/test_joint_deliverables.py` all read
 .venv/bin/python -m pytest tests/test_joint_deliverables.py
 ```
 
-The joint deck PDF needs LibreOffice, and the joint report PDF needs Chrome. After the rebuild, `docs/final/README.md` still says 23 main slides and 16 backups. It should say 14 and 22.
+The joint deck PDF needs LibreOffice, and the joint report PDF needs Chrome. After the rebuild, `docs/final/README.md` still says 23 main slides and 16 backups. It should say 15 and 22.
 
 ## Waiting for you in the paper
 
 - Stub sections: abstract, III-D, III-E, IV-A text, IV-C, the VoI ablation table, IV-E, IV-F, V-A, V-C and VI. Contributions 3 and 4 in the Introduction are the draft's wording, so check them. In Related Work, the VoI sentences and the driving VLM/VLA paragraph are TODO.
 - Hypothesis table: Max's rows are in (H1-H3, S1, S4, P1-P4, Q1, from `HYPOTHESES_MAX.md`). Rows V1-V4 are yours to fill.
 - The video link in `main.tex` is a TODO.
-- `grep -rn 'TODO{' paper/` lists everything, and the TODOs show in red in the PDF. The paper is 7 pages with your stubs empty, so watch the length.
+- `grep -rn 'TODO{' paper/` lists everything, and the TODOs show in red in the PDF. The paper is 8 pages including references with your stubs empty (the closed-loop subsection added about one page), so watch the length.
 - Not added to `refs.bib`, because Max could not verify them: mlx-vlm and the Qwen3.5-9B model card.
 
 ## Q1 softening, which affects your VLM story

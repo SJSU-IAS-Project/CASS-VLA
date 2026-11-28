@@ -1,6 +1,6 @@
-# Video script: Max's part (about 2:20)
+# Video script: Max's part (about 2:45)
 
-Narration for the 8 main slides of Max's deck (`research/2026-11-19_learned_selector/deliverables/deck/`, order taken from `slides.py`). Times are set from the word counts. If the video must be 2:00, shorten slides 2 and 3 first. Pace is about 130 words a minute (2.2 words a second). The numbers match slides 6 and 7 and `HYPOTHESES_MAX.md` (source `out/v4_eval/final_geom.json`). Max records this; Eshan's part is separate.
+Narration for the 9 main slides of Max's deck (`research/2026-11-19_learned_selector/deliverables/deck/`, order taken from `slides.py`). Times are set from the word counts. If the video must be 2:00, shorten slides 2 and 3 first; the total is now about 2:44. Pace is about 130 words a minute (2.2 words a second). The numbers match slides 6 to 8 and `HYPOTHESES_MAX.md` (source `out/v4_eval/final_geom.json`). Max records this; Eshan's part is separate.
 
 | # | Slide | Time | Cumulative |
 |---|---|---|---|
@@ -11,8 +11,8 @@ Narration for the 8 main slides of Max's deck (`research/2026-11-19_learned_sele
 | 5 | Baselines | 0:08 | 1:16 |
 | 6 | Second final test | 0:20 | 1:36 |
 | 7 | Headline at 0.6 calls | 0:23 | 1:59 |
-| 7b | Closed-loop result (pending) | 0:08 | 2:07 |
-| 8 | Limits | 0:14 | 2:21 |
+| 8 | Closed-loop result | 0:30 | 2:29 |
+| 9 | Limits | 0:15 | 2:44 |
 
 ## 1. Title (0:09)
 
@@ -42,11 +42,11 @@ Narration for the 8 main slides of Max's deck (`research/2026-11-19_learned_sele
 
 "At 0.6 calls per decision, one fifth of always-on's calls, the signed selector stays within the 0.01 accuracy margin and is less often unsafe at all three noise levels: by 0.013 at low noise, 0.025 at mid and 0.034 at high. At low noise we claim not worse, not better."
 
-## 7b. Closed-loop result (0:08)
+## 8. Closed-loop result (0:30)
 
-> **[CLOSED-LOOP RESULT GOES HERE. Pending. Add one or two sentences with the collision rate of signed at 0.6 calls against always-on, read from `research/2026-11-27_wrapup/CLOSED_LOOP.md` once the pre-registered run on seeds 1260-1359 is done, whatever the verdict. Then update slide 8: the Limits line "no closed-loop collision rate" no longer holds.]**
+"In closed loop on 200 fresh seeds, the selector collides in 9 to 15 percent of episodes, against 33 percent with no tools. That primary test passed. But always-on collides less, in 2 to 10 percent, so the selector costs 5 to 8 points at a fifth of the calls, mostly in lead brake cut-in. Our 2-point margin was missed."
 
-## 8. Limits (0:14)
+## 9. Limits (0:15)
 
-"These are open-loop numbers. Unsafe is the oracle's label, not a collision. The tools are simulated, there is one simulator, and the 0.6 budget was picked after the first test."
+"Most numbers are open loop, and unsafe there is the oracle's label, not a collision. The one closed-loop run is in our own simulator. The tools are simulated, and the 0.6 budget was picked after the first test."
 

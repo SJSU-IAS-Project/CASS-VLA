@@ -14,4 +14,4 @@ Our contributions are the following.
 \item \TODO{Eshan: check wording.} A counterfactual value-of-information (VoI) selector with no learned model, built on world hypotheses from the base observation. Its pre-registered negative result on fresh seeds comes with a root-cause diagnosis and ablations.
 \item \TODO{Eshan: check wording.} An on-device VLM study (Qwen2.5-VL-3B~\cite{bai2025qwen25vl}, 4-bit, Apple Silicon) on why a small VLM cannot choose tools, and which narrow, probability-scored questions it does answer.
 \end{enumerate}
-All results are decision-quality results against an oracle label. They are not closed-loop collision rates (see Sections~\ref{sec:closed} and~\ref{sec:limits}).
+Apart from Section~\ref{sec:closed}, all results are decision-quality results against an oracle label. That section is a closed-loop run in our simulator: \texttt{signed} collided less than no tools but more than always-on (see also Section~\ref{sec:limits}).

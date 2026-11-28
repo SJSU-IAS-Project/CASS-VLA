@@ -33,7 +33,11 @@ out/v4_eval/final_geom.json hypotheses.final.P1/P2/P3 cells (mean_diff, ci95); P
 
 out/v4_eval/final_geom.json hypotheses.final.P4.cells.<level> (acc_diff, acc_diff_ci95, unsafe_diff, unsafe_diff_ci95); absolute values: results.final/<level>.signed.at_budget_0.6 {acc, unsafe} and results.final/<level>.always_on {mean_acc, mean_unsafe}. 0.6 budget: run2/PREREG2.md (P4, chosen post hoc from first final, fresh seeds here).
 
-## Slide 8: Limits: what these numbers do and do not show
+## Slide 8: Closed loop: signed collides far less than no tools, but more than always-on
+
+out/v6_closed/final/closed_loop_analysis.json levels.<level>.signed_minus_none_collision / signed_minus_always_on_collision (mean, lo, hi), signed_calls_per_decision, d1_by_family.lead_brake_cutin.mean, signed_minus_always_on_odometer_m.lo, hypotheses.L1..L5 (script labels; PREREG4 S1, H1, S2, S3, S4). Collision rates: out/v6_closed/final/summary.json by_policy_level.collision. 95% paired bootstrap over seeds, 10,000 resamples. Pre-registration: research/2026-11-27_wrapup/PREREG4.md; results: research/2026-11-27_wrapup/CLOSED_LOOP.md.
+
+## Slide 9: Limits: what these numbers do and do not show
 
 REPORT.md section 4 (Limits); run2/PREREG2.md (P4 note on 0.6 budget; multiple comparisons paragraph); run2/experiments/EXPERIMENTS2.md (header: about a dozen variants, multiple-comparisons caveat). Nine variants in run 1: REPORT.md section 3 (Learner variants).
 

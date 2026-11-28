@@ -2,7 +2,7 @@
 
 Edited: `research/2026-11-19_learned_selector/deliverables/deck/` (`slides.py`, `build_sources.py`, `make_pdf.sh`; rebuilt `deck.html`, `deck.pptx`, `deck.pdf`, `SOURCES.md`). The story files were not touched. Nothing is committed.
 
-## New main slides of Max's deck (8 including the title)
+## New main slides of Max's deck (9 including the title)
 
 | # | Slide | Outline slide |
 |---|---|---|
@@ -13,9 +13,10 @@ Edited: `research/2026-11-19_learned_selector/deliverables/deck/` (`slides.py`, 
 | 5 | Baselines: what the selector has to beat | 4 |
 | 6 | Second final test: all four pre-registered hypotheses pass | 6 |
 | 7 | At 0.6 calls per decision, signed is within the accuracy margin of always-on and safer (headline, 20% of always-on's calls) | 7 |
-| 8 | Limits: what these numbers do and do not show | 12 |
+| 8 | Closed loop: signed collides far less than no tools, but more than always-on (added 2026-11-28 after the PREREG4 run) | new |
+| 9 | Limits: what these numbers do and do not show (first bullet and the no-collision bullet rewritten for the closed-loop run) | 12 |
 
-In the joint deck order (below) Setup and Baselines are spoken by Eshan (outline section 2), so Max's own main slides are 2, Method, Second final test, headline and Limits, plus the title.
+In the joint deck order (below) Setup and Baselines are spoken by Eshan (outline section 2), so Max's own main slides are 2, Method, Second final test, headline, closed loop and Limits, plus the title.
 
 ## Moved to backup (9 slides, kept in full, placed first among the backups in this order)
 
@@ -33,7 +34,7 @@ To undo one: in `slides.py`, change its title back (drop `Backup: `), drop `back
 | Backup: next steps | 16 "Next steps" |
 | Backup: summary | 17 "Summary" |
 
-Pareto (old 10) is the easiest one to bring back as a 6th Max slide if the talk has room: it is the visual of the headline. The old original deck (17 main + 12 backup = 29 slides) still has 29 slides; only the flags and order changed. Slide text and numbers in the moved slides are unchanged, except the Summary source note, which cited "slide 7 / slide 8" and now names the slides.
+Pareto (old 10) is the easiest one to bring back as a 6th Max slide if the talk has room: it is the visual of the headline. The old original deck (17 main + 12 backup = 29 slides) had 29 slides before the closed-loop slide; only the flags and order changed. Slide text and numbers in the moved slides are unchanged, except the Summary source note, which cited "slide 7 / slide 8" and now names the slides.
 
 ## Text added
 
@@ -51,7 +52,7 @@ Both sources are named in the slides' `src` field (-> `SOURCES.md`). "On a lapto
 
 ## Rebuild and render check
 
-Run with the ENV.md variables: `build_html.py`, `build_pptx.py`, `build_sources.py`, then `make_pdf.sh`. `make_pdf.sh` had dead scratchpad paths; it now defaults to `~/.local/share/cassvla-libs/...` and the Playwright chromium shell, and can be overridden with `CASSVLA_LIBS`, `CASSVLA_FONTS`, `CHROME_SHELL`. Output: `deck.pdf`, 29 pages (8 main + 21 backup). I rendered the 8 main slides with PyMuPDF and looked at each: no overflow or overlap. Slide 7 (headline) is dense at the bottom (the title wraps to two lines and the notes sit close to the footer), as it was before the cut. Backups were not re-inspected one by one; their layouts are unchanged, only titles are shorter and eyebrows start with "Backup ·".
+Run with the ENV.md variables: `build_html.py`, `build_pptx.py`, `build_sources.py`, then `make_pdf.sh`. `make_pdf.sh` had dead scratchpad paths; it now defaults to `~/.local/share/cassvla-libs/...` and the Playwright chromium shell, and can be overridden with `CASSVLA_LIBS`, `CASSVLA_FONTS`, `CHROME_SHELL`. Output: `deck.pdf`, 29 pages (8 main + 21 backup) at the time of the cut; with the closed-loop slide it is 30 pages (9 main + 21 backup), rebuilt the same way, and slide 8 was rendered and checked for overflow. I rendered the 8 main slides with PyMuPDF and looked at each: no overflow or overlap. Slide 7 (headline) is dense at the bottom (the title wraps to two lines and the notes sit close to the footer), as it was before the cut. Backups were not re-inspected one by one; their layouts are unchanged, only titles are shorter and eyebrows start with "Backup ·".
 
 ## Compatibility with the joint build (checked by reading and by a dry run; the real build cannot run here)
 
@@ -67,10 +68,10 @@ Replace the block from `MAX_KEYS = [` up to (not including) `SUBTITLE_OLD = ` wi
 
 ```python
 MAX_KEYS = [("problem", "The question:"), ("setup", "Setup:"), ("method", "Method:"), ("baselines", "Baselines:"),
-            ("res2", "Second final test:"), ("headline", "At 0.6 calls"), ("limits", "Limits:")]
+            ("res2", "Second final test:"), ("headline", "At 0.6 calls"), ("closed", "Closed loop:"), ("limits", "Limits:")]
 ORDER = [("title", "Max"), ("problem", "Max"),
          ("setup", "Eshan"), ("baselines", "Eshan"),
-         ("method", "Max"), ("res2", "Max"), ("headline", "Max"),
+         ("method", "Max"), ("res2", "Max"), ("headline", "Max"), ("closed", "Max"),
          ("c2_method", "Eshan"), ("c2_result", "Eshan"), ("c2_curve", "Eshan"), ("c2_why", "Eshan"), ("c2_vlm", "Eshan"),
          ("limits", "Max"),
          ("conclusion", "Eshan")]
@@ -78,7 +79,7 @@ SECTION = {"title": "Intro", "problem": "Intro", "setup": "Background", "baselin
            "limits": "Limitations", "conclusion": "Conclusion"}
 ```
 
-Result: 14 main slides (title, problem, setup, baselines, method, second final, headline, five Contribution 2, limits, conclusion) and 22 backups. Cosmetic leftovers, not needed for the build: the `conclusion` source text says "Max's slides 9 and 17" (now: the headline slide and the backup summary), and `docs/final/README.md` says 23 main slides and 16 backups (now 14 and 22; docs go through `xewe_doc`). `ORDER` could keep a "Max Dokukin" row in `SOURCES.md` unchanged.
+Result: 15 main slides (title, problem, setup, baselines, method, second final, headline, closed loop, five Contribution 2, limits, conclusion) and 22 backups. Cosmetic leftovers, not needed for the build: the `conclusion` source text says "Max's slides 9 and 17" (now: the headline slide and the backup summary), and `docs/final/README.md` says 23 main slides and 16 backups (now 15 and 22; docs go through `xewe_doc`). `ORDER` could keep a "Max Dokukin" row in `SOURCES.md` unchanged.
 
 ## Steps left
 
@@ -86,4 +87,4 @@ Result: 14 main slides (title, problem, setup, baselines, method, second final, 
 2. On a machine with `out/voi_eval`: `.venv/bin/python docs/final/build_joint_deck.py --no-pdf`, then `pytest tests/test_joint_deliverables.py`. Both are unverified for real until then.
 3. Joint PDF: the script needs LibreOffice (not installed here); build it on Eshan's Mac.
 4. Update `docs/final/README.md` counts via `xewe_doc` after the rebuild.
-5. Retime the talk: 14 main slides for 10 minutes. If it runs long, move "Setup" or "Baselines" to backup too (add the two keys' removal in the same patch).
+5. Retime the talk: 15 main slides for 10 minutes. If it runs long, move "Setup" or "Baselines" to backup too (add the two keys' removal in the same patch).

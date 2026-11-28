@@ -77,7 +77,7 @@ Its design, smoke test and the frozen selector are in [research/2026-11-27_wrapu
 
 ## Status
 
-The open-loop study is finished: two pre-registered final tests (seeds 760-859 and 1060-1159) and a VLM-feature test. Accuracy is top-1 agreement with the oracle, and "unsafe" is the oracle's label, not a collision. The closed-loop collision result is pending and is not reported here. At high noise the first-final selector matches always-on accuracy at 0.35 calls but is unsafe more often (0.537 against 0.494).
+The open-loop study is finished: two pre-registered final tests (seeds 760-859 and 1060-1159) and a VLM-feature test. Accuracy is top-1 agreement with the oracle, and "unsafe" is the oracle's label, not a collision. In the closed-loop run (200 fresh seeds), `signed` collided less than no tools (0.093 to 0.150 against 0.330) but more than `always_on` (0.021 to 0.102), see [CLOSED_LOOP.md](research/2026-11-27_wrapup/CLOSED_LOOP.md). At high noise the first-final selector matches always-on accuracy at 0.35 calls but is unsafe more often (0.537 against 0.494).
 
 ---
 
