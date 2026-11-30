@@ -223,7 +223,7 @@ On the first final split, the post hoc analysis in `run2/analysis4/H3_POSTHOC.md
 
 Unless stated otherwise, these analyses ran on the validation and test splits of the main dataset (2,222 and 2,235 decisions) with up to 25,036 training rows. We chose and read them after the numbers were visible, and the intervals do not cover the choice of analysis. The sources are `analysis/RESULTS.md`, `analysis2/FAILURES.md`, `analysis3/SAFETY.md`, `experiments/EXPERIMENTS.md` and `run2/experiments/EXPERIMENTS2.md`.
 
-**Harm.** On the test split at budgets 0.1 to 0.5, the frozen model's calls were harmful on 2.3% to 3.6% of calls at mid noise and 3.7% to 4.9% at high noise. The ranker-margin trigger's were harmful on 17% to 37% (mid) and 20% to 45% (high). The signed model cut the harm rate at budget 0.1 on test at mid noise from 0.036 to 0.003. On the second final its harm rate at mid noise was at most 0.0117 over budgets 0.1 to 0.5 (section 6.2).
+**Harm.** On the test split at budgets 0.1 to 0.5, the frozen model's calls were harmful on 2.3% to 3.6% of calls at mid noise and 3.7% to 4.9% at high noise. The ranker-margin trigger's were harmful on 17% to 37% (mid) and 20% to 45% (high). The signed model cut the harm rate at budget 0.1 on test at mid noise from 0.036 to 0.003. On the second final its harm rate at mid noise was at most 0.0133 (at budget 0.3) over budgets 0.1 to 0.5 (section 6.2).
 
 {{FIG:f5_harm.png|Harm rate at budgets 0.1, 0.2, 0.3 and 0.5 at mid noise, second final.}}
 

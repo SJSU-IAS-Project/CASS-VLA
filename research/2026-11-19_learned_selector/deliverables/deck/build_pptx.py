@@ -89,8 +89,7 @@ def add_slide(s):
                         cell.fill.solid(); cell.fill.fore_color.rgb = rgb('FFFFFF' if i % 2 else 'F4F6F9')
     if not dark:
         pass
-    if s.get('notes'): sl.notes_slide.notes_text_frame.text = s['notes']
-    else: sl.notes_slide.notes_text_frame.text = 'Sources: ' + s['src']
+    sl.notes_slide.notes_text_frame.text = 'Sources: ' + s['src'] + (('\n\n' + s['notes']) if s.get('notes') else '')
     return sl
 mi = bi = 0
 for s in SL.slides:

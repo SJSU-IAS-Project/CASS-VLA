@@ -1,0 +1,92 @@
+\section{Experiments and Ablations}
+\label{sec:experiments}
+
+\subsection{Setup and Protocol}
+\label{sec:setup}
+\TODO{Eshan's section (IV-A): hardware, seeds and splits, statistics, baselines. Draft text: \texttt{docs/final\_report\_draft.md}, ``A. Setup and protocol''. Facts the C1 results rely on: all splits are by scenario seed; intervals are 95\% paired bootstrap intervals over scenario seeds with 1{,}000 resamples; no multiple-comparison correction; each final split was pre-registered and opened once.}
+
+Table~\ref{tab:hyp} lists the pre-registered hypotheses of the learned selector. Contribution~2 uses the same format.
+
+\begin{table}[t]
+\caption{Pre-registered hypotheses, learned selector (C1). Verdicts are read from the result files.}
+\label{tab:hyp}
+\centering\footnotesize
+\input{tables/hypotheses_max}
+\end{table}
+
+\subsection{Contribution 1: Learned Selector}
+\label{sec:c1}
+
+The learned selector was tested once on 100 fresh scenario seeds (1060--1159, \numNfinalTwo{} decisions) under a pre-registration written before any evaluation on those seeds. It was trained on \numNtrainRows{} rows from earlier seeds. Table~\ref{tab:c1} gives mean accuracy and mean oracle-unsafe rate over budgets for each method.
+
+\begin{table}[t]
+\caption{Mean accuracy and mean unsafe rate over budgets 0 to 1, second final (seeds 1060--1159). Always-on uses \numAlwaysOnCalls{} calls; the others use at most 1.}
+\label{tab:c1}
+\centering\footnotesize
+\input{tables/c1_main}
+\end{table}
+
+All four primary hypotheses held (Table~\ref{tab:hyp}). Averaged over budgets, \texttt{signed} beat the frozen MLP by \numPoneMid{} at mid and \numPoneHigh{} at high noise (P1), the scene-only version of itself by \numPtwoRange{} (P2), and the ranker-margin trigger by \numPthreeRange{} (P3); all 95\% intervals were above 0. The ranker-margin trigger never reached always-on accuracy at any budget up to 1.
+
+The criterion from the instructor's feedback was tested as P4 at a fixed cost of 0.6 calls per decision, 20\% of always-on's calls. Non-inferiority required the lower bound of the accuracy difference to lie above $-0.01$ and the upper bound of the unsafe-rate difference to lie below $+0.01$ at every noise level. Both held (Table~\ref{tab:p4}). At low noise, accuracy was higher than always-on's by \numPfourAccLow{} with interval \numPfourAccCILow{}, which includes 0, so the claim there is ``no worse'', not ``better''. At mid and high noise accuracy was higher by \numPfourAccMid{} and \numPfourAccHigh{}, with intervals above 0. The unsafe rate was lower than always-on's at every level (\numPfourUnsafeLow{}, \numPfourUnsafeMid{} and \numPfourUnsafeHigh{}), with all intervals below 0. Two cautions apply: the 0.6 budget was chosen post hoc from the first final split (seeds 760--859), and the margin of 0.01 was our choice.
+
+\begin{table}[t]
+\caption{Accuracy and oracle-unsafe rate at 0.6 calls per decision (P4), second final. The last row is \texttt{signed} minus always-on; all unsafe-rate differences have 95\% intervals below 0.}
+\label{tab:p4}
+\centering\footnotesize
+\input{tables/c1_p4}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.48\textwidth]{figures/f1_pareto_mid_1col.pdf}\hfill
+\includegraphics[width=0.48\textwidth]{figures/f2_unsafe_mid_1col.pdf}
+\caption{Accuracy (left) and oracle-unsafe rate (right) against calls per decision at mid noise, second final. Always-on sits at 3 calls (star). The dotted line marks 0.6 calls.}
+\label{fig:curves}
+\end{figure*}
+
+The first final split (seeds 760--859, \numNfinalOne{} decisions) had the same ordering: the frozen MLP beat the margin trigger by \numHoneRange{} (H1) and the scene-only MLP (H2), and \texttt{signed} beat the frozen MLP at mid and high noise by \numSfourMid{} and \numSfourHigh{} (S4). That split also showed the one case where fewer calls traded away safety: at high noise the frozen MLP matched always-on's accuracy at a budget of \numHthreeBudgetHigh{} but its unsafe rate was \numHthreeHighUnsafeGap{} higher there (H3, descriptive). Over budgets, the frozen model's accuracy fell after its peak by \numDropFrozenLow{}, \numDropFrozenMid{} and \numDropFrozenHigh{} at low, mid and high noise on the second final, while the drop of \texttt{signed} was at most \numDropSignedMax{} (Figure~\ref{fig:curves}).
+
+\textbf{VLM features (secondary, Q1).} Adding 32 principal components of Qwen3.5-9B middle-layer image embeddings to the 39 geometry features raised mean accuracy by \numQoneDiffLow{}, \numQoneDiffMid{} and \numQoneDiffHigh{} at low, mid and high noise (all intervals above 0; Table~\ref{tab:c1}). The embeddings were computed once offline on a cluster GPU, so this variant is an offline evaluation and not a live VLM call.
+
+Part of this gain is family identity, not image content. We reran the \texttt{signed} model with the VLM block replaced, one change at a time (exploratory, on the same second final split, so the data were already seen; not pre-registered). Replacing the features by a one-hot code of the scenario family alone gave \numCtlFamilyLow{}, \numCtlFamilyMid{} and \numCtlFamilyHigh{} at low, mid and high noise (all intervals above 0), which is \numCtlShareRange{} of the gain of the real features. Shuffling the features within family gave \numCtlShuffleFamLow{}, \numCtlShuffleFamMid{} and \numCtlShuffleFamHigh{}. Shuffling them across rows removed the whole gain (at most \numCtlShuffleMax{} in absolute value, every interval includes 0), so the gain does need features that belong to their rows. What is left after the family part is smaller and is the only part that can come from the image itself; we did not compute an interval for that remainder, and it is weakest at high noise. Extra capacity from 71 inputs against 39 is not separately ruled out.
+
+\textbf{Matched-budget unsafe rates.} Table~\ref{tab:matched} compares the oracle-unsafe rate of \texttt{signed} with three other methods at the same budget. The comparison is descriptive and was made after the second final was opened. Budget 0.6 is P4's post hoc budget; 0.1, 0.3 and 1.0 are not pre-registered. Against the margin trigger, \texttt{signed} had the lower unsafe rate in \numMbMarginN{} of 12 budget-by-noise cells, by \numMbMarginRange{}, with every interval below 0. Against the scene-only \texttt{signed}, it was lower or equal in \numMbSceneLeN{} of 12 cells, with the largest gap at 0.6 calls (\numMbSceneGapSix{}). The edge over the scene-only model and the frozen MLP is not there at the smallest budget. At 0.1 calls the intervals against both include 0 at low and mid noise, and at high noise \texttt{signed} is slightly worse (\numMbSceneHighTenth{} against the scene-only model, \numMbFrozenHighTenth{} against the frozen MLP, intervals above 0). Its safety advantage over those two lies at budgets of 0.3 and above, and at 0.3 some intervals still include 0.
+
+\begin{table*}[t]
+\caption{Oracle-unsafe rate at the same budget, second final. Differences are \texttt{signed} minus the other method; negative favours \texttt{signed}. Brackets are 95\% paired seed-bootstrap intervals (1{,}000 resamples). Descriptive; budgets 0.1, 0.3 and 1.0 are not pre-registered.}
+\label{tab:matched}
+\centering\footnotesize
+\input{tables/matched_unsafe}
+\end{table*}
+
+\subsection{Contribution 2: VoI Selector}
+\label{sec:c2}
+\TODO{Eshan's section (IV-C): Table with the final split (seeds 1160--1259), V1--V4, budget dependence, data note. Draft text: \texttt{docs/final\_report\_draft.md}, ``C. Contribution 2'', and \texttt{docs/voi\_selector.md}. Figure candidates: \texttt{figures/voi\_pareto\_acc.pdf}, \texttt{figures/voi\_pareto\_unsafe.pdf}.}
+
+\subsection{Ablations}
+\label{sec:ablations}
+\TODO{Eshan's VoI ablation table (IV-D, Table III in the draft) and \texttt{figures/voi\_ablations.pdf}. Draft text: \texttt{docs/final\_report\_draft.md}, ``D. Ablations''.}
+
+\textbf{Ablations of the learned selector (exploratory).} These analyses ran on the validation and test splits of the main dataset after the numbers were visible, so their intervals do not cover the choice of analysis. The candidate-only feature set beat the scene-only set by 0.011 to 0.026 in every cell. Permutation importance ranked the identity of the ranker's chosen candidate first (an accuracy drop of 0.056 at mid noise and 0.046 at high), the scene features second (0.045 and 0.036) and the divergence group third (0.019 and 0.014), so most of the gain comes from knowing which candidate the ranker picked and less from how it differs from the runner-up. Permutation importance can understate correlated features, and we ran no ablation on the divergence group. Counterfactual flip features, which rerun the ranker with each tool's response, added nothing (between $-0.0004$ and $+0.0029$ on validation and test; S1 failed on the first final). Of nine learner variants, only the signed family was consistent; isotonic and Platt calibration, a softmax with a ``none'' class and per-tool loss weights gave no gain, and pairwise ranking helped weakly at high noise only (+0.004 to +0.005). Shuffling the VLM features removed their gain on the frozen selector, and a one-hot family code recovered 20\% to 77\% of it (49\% over all cells); these controls had one run per cell. The same controls on \texttt{signed} are in Section~\ref{sec:c1} and point the same way: about half of the VLM gain is family identity.
+
+\subsection{Latency and Resources}
+\label{sec:latency}
+\TODO{Eshan's section (IV-E), \texttt{figures/latency.pdf}. Draft text: \texttt{docs/final\_report\_draft.md}, ``E. Latency and resources''.}
+
+\subsection{VLM Study}
+\label{sec:vlmstudy}
+\TODO{Eshan's section (IV-F), \texttt{figures/vlm\_yesno\_auroc.pdf}. Draft text: \texttt{docs/final\_report\_draft.md}, ``F. VLM study'', and \texttt{docs/vlm\_failure\_analysis.md}.}
+
+\subsection{Closed-Loop Check}
+\label{sec:closed}
+This run asks whether a driver that uses the selector collides less. In each episode the ego drives a hazard-blind cruise prefix and then replans every 1~s: the policy picks tools, the tools answer at the noise level, the ranker ranks the candidates, and the top candidate is driven for 1~s. We compared three policies: no tools, always-on (3 calls per decision) and \texttt{signed}, the frozen second-final selector with its threshold calibrated to 0.6 calls per decision. The run used \numClSeeds{} held-out seeds (1260--1459), all six families and three noise levels, so \numClEpisodes{} episodes per policy and level. The seeds, hypotheses (H1 primary, E1 an estimate without a verdict, S1 to S4 secondary) and decision rules were pre-registered in \texttt{PREREG4.md} before the run, which was executed once with no deviation. The intervals are 95\% paired bootstrap intervals over seeds with 10{,}000 resamples, uncorrected for multiplicity. The IDs in Table~\ref{tab:closed} belong to this pre-registration and are not those of Table~\ref{tab:hyp}.
+
+\begin{table*}[t]
+\caption{Closed-loop results on seeds 1260--1459 (episode collision rate unless stated; differences are \texttt{signed} minus the other policy, with 95\% intervals). Collision rates of the three policies at low, mid and high noise: no tools \numClNoneLow{}, \numClNoneMid{}, \numClNoneHigh{}; always-on \numClAlwaysLow{}, \numClAlwaysMid{}, \numClAlwaysHigh{}; \texttt{signed} \numClSignedLow{}, \numClSignedMid{}, \numClSignedHigh{}.}
+\label{tab:closed}
+\centering\scriptsize
+\input{tables/closed_loop}
+\end{table*}
+
+H1 passed: \texttt{signed} collided less often than no tools at every noise level, with every interval below 0. \texttt{signed} also collided more often than always-on at every level (E1), and it did so at about \numClCallRatioRange{} of the tool calls. S1 (the non-inferiority margin of $+0.02$) and S3 (the same margin for any safety event) failed at every level, as the pre-registration expected. S2 passed: the call rate was close to the 0.6 calibration. S4 failed at low noise only, where the lower bound of the odometer difference was below $-2.5$~m. Most of the cost of \texttt{signed} relative to always-on lies in \texttt{lead\_brake\_cutin} (\numClLeadLow{}, \numClLeadMid{} and \numClLeadHigh{} collision at low, mid and high noise; the next largest, \texttt{merge\_closing\_speed}, is \numClMergeLow{} to \numClMergeHigh{}), per-family intervals uncorrected. These results hold for our simulated tools and six scripted families only.
