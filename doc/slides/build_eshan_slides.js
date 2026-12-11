@@ -1,5 +1,5 @@
 // Build Eshan's sections of the final talk as a .pptx for import into Google Slides.
-// Text and speaker notes follow doc/slides/eshan_slides_google.md; images come from doc/slides/visuals/.
+// Slide text and speaker notes are in this file; images come from doc/slides/visuals/ (make_visuals.py).
 //
 //   NODE_PATH=<folder with pptxgenjs>/node_modules node doc/slides/build_eshan_slides.js [path/to/apply_theme.js]
 //

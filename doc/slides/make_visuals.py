@@ -1,10 +1,10 @@
-"""Collect and draw the visuals named in final_talk_script.md into doc/slides/visuals/.
+"""Collect and draw the images used by doc/slides/eshan_slides.pptx into doc/slides/visuals/.
 
 Run from the repo root:  MPLBACKEND=Agg .venv/bin/python doc/slides/make_visuals.py
 Needs pdftoppm (poppler) for the vector figures in paper/figures/.
 
-- Max's figures are copied unchanged from research/2026-11-19_learned_selector/deliverables/figures/.
-- Eshan's result figures are rendered at 200 dpi from paper/figures/*.pdf; the latency chart is redrawn from out/voi_eval/latency.json.
+- Max's pipeline figure is copied unchanged from research/2026-11-19_learned_selector/deliverables/figures/.
+- The VoI accuracy curve is rendered at 200 dpi from paper/figures/voi_pareto_acc.pdf.
 - Three new diagrams are drawn here: the landscape 2x2, the VoI flow and the VLM "sees it, then ignores it" panel.
   The VLM panel reads the model's replies from out/vlm_probe/report.json, so no reply is typed by hand.
 """
@@ -26,19 +26,11 @@ BLUE, ORANGE, AQUA = "#2a78d6", "#eb6834", "#1baf7a"
 INK, GREY = "#1f2328", "#5f6670"
 FILL_BLUE, FILL_PEACH, FILL_GREEN, PAPER = "#e8eef8", "#fbeee6", "#e6f4ef", "#f8f8f6"
 
-COPY = {  # Max's figures, unchanged
+COPY = {  # Max's figure, unchanged
     "c1_pipeline.png": "f0_pipeline.png",
-    "c1_pareto_mid.png": "f1_pareto_mid.png",
-    "c1_p4_at_0.6_calls.png": "f3_p4.png",
-    "backup_c1_hypotheses.png": "f4_hypotheses.png",
-    "backup_c1_harm_mid.png": "f5_harm.png",
-    "backup_c1_unsafe_mid.png": "f2_unsafe_mid.png",
 }
-RENDER = {  # Eshan's vector figures
+RENDER = {  # Eshan's vector figure
     "c2_voi_pareto_acc.png": "voi_pareto_acc.pdf",
-    "c2_voi_ablations.png": "voi_ablations.pdf",
-    "backup_c2_voi_pareto_unsafe.png": "voi_pareto_unsafe.pdf",
-    "backup_c2_vlm_yesno_auroc.png": "vlm_yesno_auroc.pdf",
 }
 FRAME = os.path.join(ROOT, "out/frames_dev/occluded_pedestrian/100_2.0.png")
 
@@ -116,25 +108,6 @@ def vlm_panel(path):
     plt.close(fig)
 
 
-def latency(path):
-    entries = json.load(open(os.path.join(ROOT, "out/voi_eval/latency.json")))
-    names = list(entries)
-    fig, ax = plt.subplots(figsize=(10, 3.4), dpi=200)
-    ax.barh(range(len(names)), [entries[n] for n in names], color=BLUE, height=0.6)
-    for i, n in enumerate(names):
-        ax.text(entries[n] * 1.3, i, f"{entries[n]:.3g} s", va="center", color=INK, fontsize=13)
-    ax.set_yticks(range(len(names)))
-    ax.set_yticklabels(names, fontsize=13, color=INK)
-    ax.set_xscale("log")
-    ax.set_xlim(5e-7, 30)
-    ax.set_xlabel("Seconds on an Apple Silicon Mac (log scale)", color=GREY, fontsize=12)
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
-    fig.tight_layout()
-    fig.savefig(path, facecolor="white")
-    plt.close(fig)
-
-
 def main():
     os.makedirs(OUT, exist_ok=True)
     for dst, src in COPY.items():
@@ -142,10 +115,6 @@ def main():
     for dst, src in RENDER.items():
         stem = os.path.join(OUT, dst[:-4])
         subprocess.run(["pdftoppm", "-png", "-r", "200", "-singlefile", os.path.join(ROOT, "paper/figures", src), stem], check=True)
-    shutil.copyfile(FRAME, os.path.join(OUT, "title_occluded_pedestrian_frame.png"))
-    # paper/figures/latency.pdf predates the final timing run (it shows 0.0574 s for VoI), so the backup chart is
-    # redrawn here from out/voi_eval/latency.json, wider so its labels fit on a slide.
-    latency(os.path.join(OUT, "backup_c2_latency.png"))
     landscape(os.path.join(OUT, "bg_landscape_2x2.png"))
     voi_flow(os.path.join(OUT, "c2_voi_flow.png"))
     vlm_panel(os.path.join(OUT, "c2_vlm_sees_then_ignores.png"))
