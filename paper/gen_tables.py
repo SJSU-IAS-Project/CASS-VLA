@@ -116,7 +116,7 @@ L = ["\\setlength{\\tabcolsep}{3pt}", "\\begin{tabular}{@{}lp{3.5cm}ll@{}}", "\\
 for i, c, s, v in HYP:
     L.append(f"{i} & {c} & {s} & {v} \\\\")
 L.append("\\midrule")
-L.append("\\multicolumn{4}{@{}p{0.97\\columnwidth}@{}}{\\TODO{rows V1--V4 (VoI selector, seeds 1160--1259); source docs/voi\\_selector.md}} \\\\")
+L.append("\\multicolumn{4}{@{}p{0.97\\columnwidth}@{}}{\\textbf{\\textcolor{red}{[PLACEHOLDER: rows V1--V4 (VoI selector) are Eshan Chawla's part, not submitted.]}}} \\\\")
 L += ["\\bottomrule", "\\end{tabular}"]
 open(f"{T}/hypotheses_max.tex", "w").write("\n".join(L) + "\n")
 
