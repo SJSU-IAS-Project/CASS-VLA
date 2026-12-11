@@ -3,10 +3,10 @@
 
 \subsection{Setup and Protocol}
 \label{sec:setup}
-\ESHAN{150pt}{Section IV-A, about 110 words}{Hardware, seeds and splits, statistics, baselines. Draft: \texttt{docs/final\_report\_draft.md}, ``A. Setup and protocol''. Facts C1 relies on: splits by scenario seed; 95\% paired bootstrap intervals over seeds (1{,}000 resamples); no multiple-comparison correction; each final split pre-registered and opened once.}
+The learned-selector runs used a 16-core Linux machine and an A100 for the Qwen3.5-9B features. The VoI and on-device VLM runs used an Apple Silicon Mac (10 cores, 64~GB). Splits are by scenario seed. Seeds 100--399 form the main dataset (70/15/15 train/validation/test), and seeds 460--759 and 860--1059 add training rows (\numNtrainRows{} in all). Four final splits were each pre-registered before evaluation and opened once: 760--859 and 1060--1159 for the learned selector, 1160--1259 for VoI and 1260--1459 for the closed loop (Table~\ref{tab:hyp}). Intervals are 95\% paired bootstrap intervals over scenario seeds (1{,}000 resamples unless stated), with no multiple-comparison correction. The baselines are no tool, random, the ranker-margin trigger, a scene-only learned selector and always-on.
 
 \begin{table}[t]
-\caption{Pre-registered hypotheses, learned selector. Verdicts are read from the result files.}
+\caption{Pre-registered hypotheses of the learned selector (H, S, P, Q) and the VoI selector (V). Verdicts are read from the result files.}
 \label{tab:hyp}
 \centering\footnotesize
 \input{tables/hypotheses_max}
@@ -39,28 +39,53 @@ P4 tests the success criterion of the instructor's feedback at 0.6 calls per dec
 
 \subsection{Contribution 2: VoI Selector}
 \label{sec:c2}
-\ESHAN{330pt}{Section IV-C, about 250 words}{Final split (seeds 1160--1259), V1--V4, budget dependence, data note. Draft: \texttt{docs/final\_report\_draft.md}, ``C. Contribution 2'', and \texttt{docs/voi\_selector.md}.}
+The VoI selector was tested once on seeds 1160--1259 (\numVNfinal{} decisions), under a pre-registration committed before those seeds were generated. Every method was rerun there on one data build and one codebase, with \texttt{signed} retrained by the same harness on the \numNtrainRows{} training rows. V1, V2 and V3 failed (Tables~\ref{tab:hyp} and~\ref{tab:voi}). VoI was \numVoneAbsRange{} below \texttt{signed} in mean accuracy (V1; intervals \numVoneCILow{}, \numVoneCIMid{}, \numVoneCIHigh{}) and level with the ranker margin, whose difference intervals span 0 at every noise level (V2). At its own call rate (\numVthreeRateLow{}, \numVthreeRateMid{} and \numVthreeRateHigh{} calls per decision at budget 1) it was less accurate than always-on by \numVthreeAccLow{}, \numVthreeAccMid{} and \numVthreeAccHigh{} and had a higher unsafe rate by \numVthreeUnsafeLow{}, \numVthreeUnsafeMid{} and \numVthreeUnsafeHigh{} (V3). Its unsafe rate was close to the margin's and above that of \texttt{signed} at every level.
+
+The comparison with the margin depends on the budget (Fig.~\ref{fig:voi}). When calls are scarce VoI leads: at mid noise and 0.1 calls per decision it reached \numVoiMidTenth{} against \numMarginMidTenth{}. When calls are plentiful it falls behind (\numVoiMidOne{} against \numMarginMidOne{} at 1 call). Validation and test (seeds 100--399) show the same order, and with uniform priors, which use no training data, VoI was a further \numValUniformGapRange{} lower on validation.
+
+V4 (VoI with the VLM prior) was not run in the confirmatory test, because the VLM answers for the final frames were not ready when the single evaluation ran. A later exploratory run with the pre-registered settings found no gain: \numVfourLow{}, \numVfourMid{} and \numVfourHigh{}, with intervals \numVfourCILow{}, \numVfourCIMid{} and \numVfourCIHigh{}. The numbers in this section come from the second data build and are not comparable with Section~\ref{sec:c1} (Section~\ref{sec:limits}).
 
 \begin{table}[t]
-\caption{\textcolor{red}{Placeholder for Eshan Chawla's table: VoI selector results on seeds 1160--1259, mean accuracy and unsafe rate over budgets.}}
-\centering\fcolorbox{red}{red!3}{\parbox[c][90pt][c]{0.9\columnwidth}{\centering\footnotesize\ESHANHEAD\\\textcolor{red}{Table assigned to Eshan Chawla}}}
+\caption{VoI selector on its final split (seeds 1160--1259, \numVNfinal{} decisions, second data build): mean accuracy and oracle-unsafe rate over budgets 0 to 1. The last two rows are the pre-registered accuracy differences V1 and V2; their intervals are in the text.}
+\label{tab:voi}
+\centering\footnotesize
+\input{tables/c2_voi}
 \end{table}
 
-\ESHANFIG{150pt}{\texttt{figures/voi\_pareto\_acc.pdf}}{VoI accuracy against calls per decision.}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{figures/voi_pareto_mid_1col.pdf}
+\caption{Accuracy against calls per decision at mid noise on the VoI final split (seeds 1160--1259). Always-on (3 calls) is the dotted line. VoI leads the ranker margin only below about 0.4 calls per decision.}
+\label{fig:voi}
+\end{figure}
 
 \subsection{Ablations of the VoI Selector}
 \label{sec:ablations}
-\ESHAN{200pt}{Section IV-D, about 150 words}{VoI ablations (Table III of the draft, \texttt{figures/voi\_ablations.pdf} if space allows). Draft: \texttt{docs/final\_report\_draft.md}, ``D. Ablations''.}
+Table~\ref{tab:voiabl} changes one part of VoI at a time on validation (exploratory) and reports the change in mean accuracy against VoI with uniform priors. Fitted priors helped most and were frozen. Removing the light worlds hurt at every noise level and removing the measurement-noise draws hurt at mid noise, so both carry value. The car behind never occurs in the data, and dropping it helped; the fitted prior gives it weight 0. The first design, with the noise-free estimate as a world of its own, was no better than the reference. Simulating tool answers at a fixed mid noise level instead of the evaluated one was no worse, and better at low noise, so the noise-aware answers we froze were not the best choice there. Using 4 or 16 draws instead of 8 changed accuracy by at most 0.007.
+
+\begin{table}[t]
+\caption{VoI ablations on validation (exploratory): change in mean accuracy against VoI with uniform priors. Bold: the 95\% interval excludes 0.}
+\label{tab:voiabl}
+\centering\footnotesize
+\input{tables/c2_ablations}
+\end{table}
 
 \subsection{Latency and Resources}
 \label{sec:latency}
-\ESHAN{80pt}{Section IV-E, about 60 words}{Draft: \texttt{docs/final\_report\_draft.md}, ``E. Latency and resources''.}
+On the Mac, the forward pass of the learned selector takes about \numLatMlp{}~s. VoI needs no training but makes about 100 ranker calls per decision and noise level, \numLatVoi{}~s in all. The on-device VLM takes \numVlmEmbed{}~s to embed a frame and \numVlmAsk{}~s for a prompted answer, with \numVlmMem{}~GB peak memory with a float32 vision tower; float16 needed \numVlmMemHalf{}~GB but overflowed (Section~\ref{sec:vlmneg}).
 
 \subsection{VLM Study}
 \label{sec:vlmstudy}
-\ESHAN{190pt}{Section IV-F, about 140 words}{Draft: \texttt{docs/final\_report\_draft.md}, ``F. VLM study'', and \texttt{docs/vlm\_failure\_analysis.md}.}
+As a prompted selector the 3B VLM carried no information about the decision. On \numProbeN{} development frames (seeds 100--119) it gave \numProbeDistinct{} distinct replies and never asked for a tool: the parsed query was \emph{none} on every frame, and \numProbeTemplate{} replies copied the answer template verbatim. It read the light correctly on \numProbeLightAcc{} of the frames that have one, but answered ``green'', the first listed option, on all \numProbeNoLight{} frames without one. With \emph{none} removed from the options, the answer became a constant \emph{depth}. A prompted Qwen3.5-9B on the A100 also called a tool on only 8\% of validation decisions.
 
-\ESHANFIG{150pt}{\texttt{figures/vlm\_yesno\_auroc.pdf}}{AUROC of the on-device VLM's yes/no answers.}
+The yes/no detectors did better (Fig.~\ref{fig:vlm}). On \numYesNoN{} validation decisions the red-light question reached AUROC \numAucRedVal{}, and \numAucRedFam{} within the ambiguous-light family. The pedestrian question reached \numAucPedVal{}, but every pedestrian appears in one family, so the score may only recognise the scene type. The hidden-road question, the one VoI needs, reached \numAucHidVal{} \numAucHidValCI{} on validation and \numAucHidFinal{} on the final split.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures/vlm_yesno_1col.pdf}
+\caption{AUROC of the on-device VLM's yes/no probabilities with 95\% seed-bootstrap intervals, on validation (\numYesNoN{} decisions) and the VoI final split (\numVNfinal{}). Crosses: validation AUROC within one scenario family, where both classes occur.}
+\label{fig:vlm}
+\end{figure}
 
 \subsection{Closed-Loop Check}
 \label{sec:closed}

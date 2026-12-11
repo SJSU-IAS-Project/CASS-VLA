@@ -14,6 +14,9 @@ P3 & \texttt{signed} beats ranker margin (all levels) & 1060--1159 & pass \\
 P4 & at 0.6 calls, non-inferior to always-on in accuracy and unsafe rate & 1060--1159 & pass \\
 Q1 & 9B image features improve \texttt{signed} (secondary); about half is family identity, exploratory controls & 1060--1159 & pass \\
 \midrule
-\multicolumn{4}{@{}p{0.97\columnwidth}@{}}{\textbf{\textcolor{red}{[PLACEHOLDER: rows V1--V4 (VoI selector) are Eshan Chawla's part, not submitted.]}}} \\
+V1 & VoI non-inferior to \texttt{signed} (all levels) & 1160--1259 & fail \\
+V2 & VoI beats ranker margin (all levels) & 1160--1259 & fail \\
+V3 & VoI at its own call rate non-inferior to always-on in accuracy and unsafe rate & 1160--1259 & fail \\
+V4 & VLM prior improves VoI (secondary); a later exploratory run found no gain & 1160--1259 & not run \\
 \bottomrule
 \end{tabular}
