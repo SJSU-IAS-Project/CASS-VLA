@@ -39,5 +39,6 @@ appears on the VLM slide and in Section 7.6 automatically.
 
 The IEEE paper in `paper/` (`paper/main.pdf`) is the final report. This joint report and deck were built for the talk
 and predate the closed-loop run (`research/2026-11-27_wrapup/CLOSED_LOOP.md`), so their statement that nothing was run
-closed loop is out of date; the paper has the closed-loop result. Max later moved some of his slides to backup, so
-`build_joint_deck.py` needs the `MAX_KEYS` patch in `research/2026-11-27_wrapup/NOTE_TO_ESHAN.md` before it builds again.
+closed loop is out of date; the paper has the closed-loop result. `build_joint_deck.py` now follows Max's reworked deck
+(14 main slides, with his moved slides as backups); the committed `deck/joint_deck.*` files are from the earlier
+23-slide build and were not rebuilt.

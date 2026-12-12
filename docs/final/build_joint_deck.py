@@ -265,19 +265,16 @@ def eshan_slides(K, d):
 
 
 # Joint order. Keys of Max's slides are matched on the start of his slide titles.
-MAX_KEYS = [("problem", "The question:"), ("setup", "Setup:"), ("method", "Method:"), ("baselines", "Baselines:"),
-            ("tested", "How we tested"), ("res1", "First final test:"), ("res2", "Second final test:"), ("headline", "At 0.6 calls"),
-            ("pareto", "Accuracy against calls:"), ("safety", "Safety:"), ("drives", "What drives it"), ("wrong", "Where it goes wrong"),
-            ("vlm", "VLM features"), ("limits", "Limits:"), ("next", "Next steps"), ("summary", "Summary")]
+MAX_KEYS = [("problem", "The question:"), ("setup", "Setup:"), ("method", "Method:"), ("headline", "At 0.6 calls"),
+            ("res2", "Open loop:"), ("closed", "Closed loop:"), ("limits", "Limits:")]
 ORDER = [("title", "Max"), ("problem", "Max"),
-         ("setup", "Eshan"), ("baselines", "Eshan"), ("tested", "Eshan"),
-         ("method", "Max"), ("res1", "Max"), ("res2", "Max"), ("headline", "Max"), ("pareto", "Max"), ("safety", "Max"),
-         ("drives", "Max"), ("wrong", "Max"), ("vlm", "Max"), ("summary", "Max"),
+         ("setup", "Eshan"),
+         ("method", "Max"), ("headline", "Max"), ("res2", "Max"), ("closed", "Max"),
          ("c2_method", "Eshan"), ("c2_result", "Eshan"), ("c2_curve", "Eshan"), ("c2_why", "Eshan"), ("c2_vlm", "Eshan"),
-         ("limits", "Max"), ("next", "Max"),
+         ("limits", "Max"),
          ("conclusion", "Eshan")]
-SECTION = {"title": "Intro", "problem": "Intro", "setup": "Background", "baselines": "Background", "tested": "Background",
-           "limits": "Limitations", "next": "Limitations", "conclusion": "Conclusion"}
+SECTION = {"title": "Intro", "problem": "Intro", "setup": "Background",
+           "limits": "Limitations", "conclusion": "Conclusion"}
 SUBTITLE_OLD = "A learned selector that looks at the candidate trajectories, tested on fresh seeds"
 SUBTITLE_NEW = "A learned selector and a counterfactual value-of-information selector"
 
