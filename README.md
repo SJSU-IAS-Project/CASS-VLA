@@ -57,6 +57,8 @@ The deliverables, and the command that rebuilds each one:
 
 | Deliverable | Where | Rebuild |
 |---|---|---|
+| Final report | `CASS-VLA_final_report.pdf` | copy of `paper/main.pdf` |
+| Video | [Google Drive](https://drive.google.com/file/d/1Bm1usmnJ5aaxRXqrIhyMBLxWNMGUaco4/view) | |
 | Max's deck | `research/2026-11-19_learned_selector/deliverables/deck/` | `build_html.py`, `build_pptx.py`, `build_sources.py`, then `make_pdf.sh` |
 | Max's report | `research/2026-11-19_learned_selector/deliverables/report/` | `build.py` |
 | Paper | `paper/main.pdf` | `cd paper && make` (needs `tectonic`) |
