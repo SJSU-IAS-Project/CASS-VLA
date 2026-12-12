@@ -35,12 +35,10 @@ Each Contribution 2 number is read from `out/voi_eval`, `out/vlm_yesno` and `out
 `out/voi_eval/final_v4_addendum.json` exists, the V4 addendum (VoI plus the VLM prior on the final seeds, exploratory)
 appears on the VLM slide and in Section 7.6 automatically.
 
-## Open items for the team
+## Status
 
-- **Talk length.** The talk is 10 minutes, and the deck has 23 main slides: 15 of Max's and 8 of Eshan's. Max should
-  decide which of his slides move to backup. Candidates are the first final test, safety, "what drives it" and "where it
-  goes wrong", which would bring the deck to the 13-slide outline in `docs/final_presentation_slides.md`.
-- **Number in Max's report.** His report still says the harm rate is "at most 0.0117" in 6.4. His own audit
-  (`AUDIT_deliverables.md`, item 1) says it should be 0.0133. The joint report keeps his text as it is, so the fix belongs
-  in his `report.tmpl.md`.
-- **IEEE LaTeX.** The course needs a LaTeX version of the report; the checklist is in `docs/final_report_draft.md`.
+The IEEE paper in `paper/` (`paper/main.pdf`) is the final report. This joint report and deck were built for the talk
+and predate the closed-loop run (`research/2026-11-27_wrapup/CLOSED_LOOP.md`), so their statement that nothing was run
+closed loop is out of date; the paper has the closed-loop result. `build_joint_deck.py` now follows Max's reworked deck
+(14 main slides, with his moved slides as backups); the committed `deck/joint_deck.*` files are from the earlier
+23-slide build and were not rebuilt.

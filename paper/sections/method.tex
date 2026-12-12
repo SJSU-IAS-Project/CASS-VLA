@@ -51,8 +51,15 @@ and to meet a budget only the decisions with the largest $\max_t \hat g_t(x)$ ge
 
 \subsection{Counterfactual VoI Selector}
 \label{sec:voi}
-\ESHAN{360pt}{Section III-D, about 270 words}{Draft: \texttt{docs/final\_report\_draft.md}, ``D. Counterfactual value-of-information selector'', and \texttt{docs/voi\_selector.md}.}
+The second selector, \texttt{voi}, reasons out the choice instead of learning it. For one decision it builds weighted worlds from the base observation, the ego state and the map only. Every world carries one of 8 measurement-noise draws of the visible actors, taken from the base camera's noise model, and some worlds add one hidden event on top: a stopped vehicle or a crossing pedestrian at up to six occluded points on the candidate paths, an unread light set to red or green, or a fast car 12~m behind in an adjacent lane. Each component (no event, occluded vehicle, occluded pedestrian, light, car behind) gets a prior, renormalised and split evenly over its worlds. The priors are event rates on the 10{,}329 training decisions of the main dataset (occluded vehicle \numPriorVeh, occluded pedestrian \numPriorPed, unread light not green \numPriorLight, car behind \numPriorRear), used as weights relative to the no-event component (1.0).
+
+For worlds $w_k$ with weights $\omega_k$, the value of tool $t$ is
+\begin{equation}
+\mathrm{VoI}(t) = \sum_k \omega_k\, U(c_{t,k}, w_k) - \sum_k \omega_k\, U(c_0, w_k),
+\label{eq:voi}
+\end{equation}
+where $c_0$ is the ranker's pick from the base observation, $c_{t,k}$ its pick after tool $t$ answers in world $w_k$, and $U$ the ranker's own objective, its score minus 200 when the candidate is unsafe. The answer is simulated by running the tool model, at the evaluated noise level and with its own noise stream, on a pseudo-record in which $w_k$ is the truth. As in~(\ref{eq:rule}), the selector calls $\arg\max_t \mathrm{VoI}(t)$ only if it is above 0, and a budget goes to the decisions with the largest VoI; a negative VoI predicts a harmful call. The selector never reads hidden actors, $c^*$, oracle metrics or the true light, and a unit test checks that changing them leaves VoI unchanged. The world model, priors, number of draws and threshold were frozen on validation. The first design, which treated the noise-free estimate as a world of its own, was replaced there and is kept as an ablation.
 
 \subsection{On-Device VLM}
 \label{sec:vlm}
-\ESHAN{125pt}{Section III-E, about 90 words}{Draft: \texttt{docs/final\_report\_draft.md}, ``E. On-device VLM''. Keep clear that this model is a standalone study, not in the loop (Fig.~\ref{fig:arch}).}
+The VLM study runs outside the decision loop (Fig.~\ref{fig:arch}). Qwen2.5-VL-3B-Instruct~\cite{bai2025qwen25vl}, quantised to 4 bits, runs through MLX on an Apple Silicon Mac and sees one $640\times360$ front-camera frame per decision, rendered at the decision state. We use it in two ways. As a \emph{prompted selector}, it receives the frame, the ego speed and the candidate names, and returns JSON with hazards, occlusion, the light state and a query. As a \emph{detector}, it answers three yes/no questions (a pedestrian, road hidden behind a stopped vehicle, a red or yellow light), scored as $P(\text{Yes})/(P(\text{Yes})+P(\text{No}))$ on the first answer token. The hidden-road probability, halved, also sets both occlusion priors of VoI per decision (\texttt{voi\_vlm}), at one VLM call per decision.

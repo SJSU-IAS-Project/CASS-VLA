@@ -78,7 +78,7 @@ L.append("signed $-$ always-on & " + " & ".join(da + du) + " \\\\")
 L += ["\\bottomrule", "\\end{tabular}"]
 open(f"{T}/c1_p4.tex", "w").write("\n".join(L) + "\n")
 
-# ---- hypotheses table (Max's rows)
+# ---- hypotheses table (Max's rows, then Eshan's V1-V4 from tables/hypotheses_voi_rows.tex)
 H = G["hypotheses"]["final"]
 Hv = V["hypotheses"]["final"]
 t3 = TR["hypotheses"]["final"]
@@ -116,7 +116,7 @@ L = ["\\setlength{\\tabcolsep}{3pt}", "\\begin{tabular}{@{}lp{3.5cm}ll@{}}", "\\
 for i, c, s, v in HYP:
     L.append(f"{i} & {c} & {s} & {v} \\\\")
 L.append("\\midrule")
-L.append("\\multicolumn{4}{@{}p{0.97\\columnwidth}@{}}{\\textbf{\\textcolor{red}{[PLACEHOLDER: rows V1--V4 (VoI selector) are Eshan Chawla's part, not submitted.]}}} \\\\")
+L += open(f"{T}/hypotheses_voi_rows.tex").read().strip().splitlines()   # rows V1-V4, written by paper/gen_voi.py
 L += ["\\bottomrule", "\\end{tabular}"]
 open(f"{T}/hypotheses_max.tex", "w").write("\n".join(L) + "\n")
 
